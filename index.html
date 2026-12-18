@@ -1,0 +1,4351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Melo in Fisica — Simulazione Dinamica Interattiva</title>
+  <meta name="description" content="Simulazione interattiva di un melo governata dalla fisica: gravità, massa, inerzia, elasticità, collisioni, deformazioni, distacchi di mele e foglie, vento e animali sui rami." />
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f4f7f2;
+      --card: #ffffff;
+      --border: #d7dfd2;
+      --foreground: #1c241b;
+      --muted-foreground: #5b6959;
+      --primary: #2d7a46;
+      --primary-foreground: #ffffff;
+      --warning: #d97706;
+      --error: #dc2626;
+      --success: #16a34a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        color-scheme: dark;
+        --background: #0f172a;
+        --card: #182235;
+        --border: #2c3a52;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --success: #22c55e;
+      }
+    }
+    html.dark {
+      color-scheme: dark;
+      --background: #0f172a;
+      --card: #182235;
+      --border: #2c3a52;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --success: #22c55e;
+    }
+    html.light {
+      color-scheme: light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-size: 14px;
+      line-height: 1.4;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2 { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { background: transparent; border: none; padding: 0; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .inline-flex { display: inline-flex; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .top-0 { top: 0; }
+    .bottom-0 { bottom: 0; }
+    .right-0 { right: 0; }
+    .top-2 { top: 0.5rem; }
+    .top-2\.5 { top: 0.625rem; }
+    .bottom-2\.5 { bottom: 0.625rem; }
+    .left-2 { left: 0.5rem; }
+    .left-1\/2 { left: 50%; }
+    .right-2\.5 { right: 0.625rem; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+
+    .h-screen { height: 100vh; height: 100dvh; }
+    .h-0\.5 { height: 0.125rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-7 { height: 1.75rem; }
+    .h-\[72px\] { height: 72px; }
+    .w-1\.5 { width: 0.375rem; }
+    .w-2 { width: 0.5rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-7 { width: 1.75rem; }
+    .w-px { width: 1px; }
+    .w-full { width: 100%; }
+    .w-\[290px\] { width: 290px; }
+    .max-w-\[88vw\] { max-width: 88vw; }
+    .max-w-\[calc\(100\%-1rem\)\] { max-width: calc(100% - 1rem); }
+    .min-h-0 { min-height: 0; }
+    .min-w-0 { min-width: 0; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+
+    .p-1 { padding: 0.25rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mx-0\.5 { margin-left: 0.125rem; margin-right: 0.125rem; }
+
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .space-y-1 > :not(:first-child) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not(:first-child) { margin-top: 0.375rem; }
+    .space-y-2\.5 > :not(:first-child) { margin-top: 0.625rem; }
+    .space-y-3 > :not(:first-child) { margin-top: 0.75rem; }
+    .space-y-4 > :not(:first-child) { margin-top: 1rem; }
+
+    .border { border: 1px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-l { border-left: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--border\)\] { background-color: var(--border); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--primary\)\]\/15 { background-color: color-mix(in srgb, var(--primary) 15%, transparent); }
+    .bg-\[var\(--warning\)\] { background-color: var(--warning); }
+
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--warning\)\] { color: var(--warning); }
+
+    .hover\:bg-\[var\(--foreground\)\]\/5:hover { background-color: color-mix(in srgb, var(--foreground) 6%, transparent); }
+    .hover\:bg-\[var\(--foreground\)\]\/10:hover { background-color: color-mix(in srgb, var(--foreground) 11%, transparent); }
+    .hover\:text-\[var\(--foreground\)\]:hover { color: var(--foreground); }
+
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .text-left { text-align: left; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.35; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.3; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.55; }
+    .opacity-40 { opacity: 0.4; }
+
+    .fill-current { fill: currentColor; }
+    .fill-none { fill: none; }
+    .stroke-current { stroke: currentColor; }
+    .stroke-2 { stroke-width: 2; }
+    .stroke-2\.5 { stroke-width: 2.5; }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+
+    .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+    .shadow-lg { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.16), 0 4px 10px -4px rgba(0, 0, 0, 0.1); }
+    .shadow-xl { box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.25); }
+
+    .speed-btn.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    @media (min-width: 640px) {
+      .sm\:flex { display: flex !important; }
+      .sm\:hidden { display: none !important; }
+      .sm\:relative { position: relative !important; }
+      .sm\:shadow-none { box-shadow: none !important; }
+    }
+  </style>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"].phys-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--foreground) 16%, transparent);
+      outline: none;
+    }
+    input[type="range"].phys-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].phys-slider::-webkit-slider-thumb:hover { transform: scale(1.14); }
+    input[type="range"].phys-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+      cursor: pointer;
+    }
+
+    .glass-surface {
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 56px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      color: var(--muted-foreground);
+      font-size: 11px;
+      line-height: 1.1;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tool-btn:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+    }
+    .tool-btn.active {
+      color: var(--primary-foreground);
+      background: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 80%, var(--foreground));
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--primary) 32%, transparent);
+    }
+    .tool-btn .sub {
+      font-size: 10px;
+      opacity: 0.8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .action-btn:hover {
+      background: color-mix(in srgb, var(--foreground) 8%, var(--card));
+    }
+    .action-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .action-btn.accent-shake {
+      background: color-mix(in srgb, var(--warning) 18%, var(--card));
+      border-color: color-mix(in srgb, var(--warning) 48%, var(--border));
+    }
+    .action-btn.accent-shake:hover {
+      background: color-mix(in srgb, var(--warning) 28%, var(--card));
+    }
+
+    @media (max-width: 639px) {
+      .tool-btn { min-width: 50px; padding: 5px 6px; font-size: 10.5px; }
+      .action-btn .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col h-screen overflow-hidden">
+
+  <!-- Header Bar -->
+  <header class="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] bg-[var(--card)] z-20 shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--primary)]/15 text-[var(--primary)] shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current">
+            <path d="M12.5 4.2c1.2-1.8 3.2-2.2 4.3-2-.2 1.8-1.4 3.4-3.2 3.8-.5.1-.9-.1-1.1-.4V7c3.6-.3 6.3 2.2 6.3 6.3 0 4.6-3.1 8.7-5.8 8.7-1.1 0-1.6-.6-2.5-.6s-1.4.6-2.5.6C5.3 22 2.2 17.9 2.2 13.3 2.2 9.2 4.9 6.7 8.5 7c.7 0 1.3.2 1.8.4.1-1.5-.3-2.9-.8-3.8l1.6-.7c.6 1 1.1 2.2 1.2 3.5.1-.8.1-1.5.2-2.2z"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="text-sm font-semibold tracking-tight truncate leading-tight">Melo in Fisica</h1>
+          <div class="hidden sm:flex items-center gap-2.5 text-[11px] text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5">
+            <span id="statApples" title="Mele sui rami / a terra">Mele: 28 / 0</span>
+            <span class="opacity-40">•</span>
+            <span id="statBranches" title="Rami integri">Rami: 45</span>
+            <span class="opacity-40">•</span>
+            <span id="statAnimals" title="Animali attivi">Animali: 0</span>
+            <span class="opacity-40">•</span>
+            <span id="statTorque" title="Coppia alla base del tronco">Coppia: 0 N·m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnShake" class="action-btn accent-shake" title="Applica una scossa impulsiva al tronco (Spazio)">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2l3-6 4 12 4-9 3 3h4"/></svg>
+        <span>Scuoti</span>
+      </button>
+      <button id="btnVectors" class="action-btn" title="Mostra vettori di forza, tensione dei piccioli e stress sui rami (V)">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5M19 5h-7M19 5v7"/></svg>
+        <span class="hide-xs">Vettori</span>
+      </button>
+      <button id="btnParams" class="action-btn" title="Apri parametri fisici e scenari">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2"/></svg>
+        <span class="hide-xs">Parametri</span>
+      </button>
+      <button id="btnTheme" class="action-btn" title="Cambia tema chiaro / scuro (T)">
+        <svg id="iconThemeSun" viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="iconThemeMoon" viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2 hidden" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button id="btnAudio" class="action-btn" title="Attiva o disattiva effetti audio procedurali">
+        <svg id="iconAudioOff" viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <svg id="iconAudioOn" viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2 hidden" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+      </button>
+      <button id="btnPause" class="action-btn" title="Pausa / Riprendi (P)">
+        <svg id="iconPause" viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        <svg id="iconPlay" viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current hidden"><polygon points="6,4 20,12 6,20"/></svg>
+      </button>
+      <button id="btnReset" class="action-btn" title="Rigenera l'albero, le mele e le foglie (R)">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="hide-xs">Ripristina</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="relative flex-1 min-h-0 flex overflow-hidden">
+
+    <!-- Simulation Viewport -->
+    <main class="relative flex-1 min-w-0 min-h-0 overflow-hidden">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- Mobile compact stat chip -->
+      <div class="sm:hidden absolute top-2 left-2 glass-surface border border-[var(--border)] rounded-lg px-2 py-1 text-[11px] font-mono tabular-nums text-[var(--foreground)] pointer-events-none">
+        <span id="statMobile">28 mele · 0 terra</span>
+      </div>
+
+      <!-- Contextual Interaction Hint -->
+      <div id="modeHint" class="absolute top-2.5 left-1/2 -translate-x-1/2 glass-surface border border-[var(--border)] rounded-full px-3 py-1 text-xs text-[var(--foreground)] shadow-sm pointer-events-none hidden sm:flex items-center gap-1.5 whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
+        <span id="modeHintText">Trascina tronco, rami o mele per scuoterli e sentirne l'inerzia</span>
+      </div>
+
+      <!-- Live Stress/Slow-mo indicator when active -->
+      <div id="slowMoBadge" class="absolute top-2.5 right-2.5 glass-surface border border-[var(--border)] rounded-full px-2.5 py-0.5 text-[11px] font-mono text-[var(--warning)] hidden pointer-events-none">
+        SLOW-MO 0.3×
+      </div>
+
+      <!-- Floating Tool Dock -->
+      <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 max-w-[calc(100%-1rem)] z-10">
+        <div class="glass-surface border border-[var(--border)] rounded-2xl p-1 shadow-lg flex items-center gap-0.5 overflow-x-auto no-scrollbar">
+          <button class="tool-btn active" data-tool="shake" title="Afferra e scuoti direttamente tronco, rami o mele">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8l-1.5-1.5a2 2 0 0 0-2.8 2.8l5 5A4 4 0 0 0 9.5 21H15a4 4 0 0 0 4-4v-6a2 2 0 0 0-4 0"/></svg>
+            <span>Scuoti</span>
+            <span class="sub">afferra</span>
+          </button>
+
+          <div class="w-px h-7 bg-[var(--border)] mx-0.5 shrink-0"></div>
+
+          <button class="tool-btn" data-tool="stone" title="Tira e rilascia per lanciare un sasso">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M7.5 6.5l5.5-2.5 5.5 3.5 1.5 6-3 5.5-7 1-5-3.5-1-6z"/></svg>
+            <span>Sasso</span>
+            <span class="sub">1.4 kg</span>
+          </button>
+          <button class="tool-btn" data-tool="boulder" title="Tira e rilascia per lanciare un masso pesante (può spezzare rami)">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M4.5 10l4-6h7l5 5.5L19 17.5 12 20l-6.5-2.5L3 13z"/></svg>
+            <span>Masso</span>
+            <span class="sub">9.0 kg</span>
+          </button>
+          <button class="tool-btn" data-tool="ball" title="Tira e rilascia una palla elastica che rimbalza">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2"><circle cx="12" cy="12" r="8"/><path d="M6.5 7.5c4 2 4 7 0 9M17.5 7.5c-4 2-4 7 0 9"/></svg>
+            <span>Palla</span>
+            <span class="sub">0.8 kg</span>
+          </button>
+          <button class="tool-btn" data-tool="stick" title="Lancia un bastone rotante di legno">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2.5" stroke-linecap="round"><line x1="4" y1="18" x2="20" y2="6"/><line x1="11" y1="12.5" x2="13" y2="9"/></svg>
+            <span>Bastone</span>
+            <span class="sub">2.2 kg</span>
+          </button>
+
+          <div class="w-px h-7 bg-[var(--border)] mx-0.5 shrink-0"></div>
+
+          <button class="tool-btn" data-tool="wind" title="Trascina sul cielo o sui rami per creare raffiche di vento">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2" stroke-linecap="round"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg>
+            <span>Vento</span>
+            <span class="sub">raffica</span>
+          </button>
+
+          <div class="w-px h-7 bg-[var(--border)] mx-0.5 shrink-0"></div>
+
+          <button class="tool-btn" data-tool="bird" title="Clicca un ramo per far atterrare un uccellino">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="M20 7l2 .5-2 .5"/></svg>
+            <span>Uccello</span>
+            <span class="sub">0.18 kg</span>
+          </button>
+          <button class="tool-btn" data-tool="squirrel" title="Clicca vicino a un ramo per far arrivare uno scoiattolo">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19H9a4 4 0 0 1 0-8h2a3 3 0 0 0 3-3V6a2 2 0 1 1 4 0v4c0 5-2 9-3 9z"/><path d="M10 11c0-3-2-6-5-6-2 0-3 2-2 4 1 2 4 3 4 6"/></svg>
+            <span>Scoiatt.</span>
+            <span class="sub">0.9 kg</span>
+          </button>
+          <button class="tool-btn" data-tool="cat" title="Chiama un gatto pesante sui rami principali">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5z"/><path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17l-.75-.75z"/></svg>
+            <span>Gatto</span>
+            <span class="sub">4.2 kg</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Collapsible Physics Parameters Drawer -->
+    <aside id="paramsPanel" class="hidden absolute right-0 top-0 bottom-0 sm:relative w-[290px] max-w-[88vw] border-l border-[var(--border)] bg-[var(--card)] z-30 flex flex-col overflow-hidden shadow-xl sm:shadow-none">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--border)] shrink-0">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Parametri Fisici</h2>
+        </div>
+        <button id="btnCloseParams" class="p-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--foreground)]/10 cursor-pointer" title="Chiudi pannello">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current stroke-2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-3.5 py-3 space-y-4 text-xs">
+
+        <!-- Presets -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Scenari rapidi</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-preset="calm" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--foreground)]/5 text-left cursor-pointer">
+              <div class="font-medium text-[var(--foreground)]">Brezza</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">Terra · 1.8 m/s</div>
+            </button>
+            <button data-preset="storm" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--foreground)]/5 text-left cursor-pointer">
+              <div class="font-medium text-[var(--foreground)]">Temporale</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">Raffiche 16 m/s</div>
+            </button>
+            <button data-preset="moon" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--foreground)]/5 text-left cursor-pointer">
+              <div class="font-medium text-[var(--foreground)]">Luna</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">g = 1.62 m/s²</div>
+            </button>
+            <button data-preset="heavy" class="preset-btn px-2 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--foreground)]/5 text-left cursor-pointer">
+              <div class="font-medium text-[var(--foreground)]">Giove</div>
+              <div class="text-[10px] text-[var(--muted-foreground)]">g = 19.5 m/s²</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="space-y-3 pt-1 border-t border-[var(--border)]">
+          <label class="block space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Gravità (g)</span>
+              <span id="valGravity" class="font-mono tabular-nums text-[var(--foreground)]">9.81 m/s²</span>
+            </div>
+            <input id="slGravity" type="range" min="0" max="24" step="0.1" value="9.81" class="phys-slider" />
+          </label>
+
+          <label class="block space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Elasticità legno (E)</span>
+              <span id="valElasticity" class="font-mono tabular-nums text-[var(--foreground)]">1.00×</span>
+            </div>
+            <input id="slElasticity" type="range" min="0.3" max="2.5" step="0.05" value="1.0" class="phys-slider" />
+          </label>
+
+          <label class="block space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Smorzamento (ζ)</span>
+              <span id="valDamping" class="font-mono tabular-nums text-[var(--foreground)]">0.10</span>
+            </div>
+            <input id="slDamping" type="range" min="0.02" max="0.45" step="0.01" value="0.10" class="phys-slider" />
+          </label>
+
+          <label class="block space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Vento costante</span>
+              <span id="valWind" class="font-mono tabular-nums text-[var(--foreground)]">1.8 m/s</span>
+            </div>
+            <input id="slWind" type="range" min="-22" max="22" step="0.5" value="1.8" class="phys-slider" />
+          </label>
+
+          <label class="block space-y-1">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Tenuta piccioli</span>
+              <span id="valStem" class="font-mono tabular-nums text-[var(--foreground)]">1.00×</span>
+            </div>
+            <input id="slStem" type="range" min="0.35" max="2.2" step="0.05" value="1.0" class="phys-slider" />
+          </label>
+        </div>
+
+        <!-- Time Scale -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="text-[11px] font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Velocità simulazione</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-speed="0.3" class="speed-btn px-2 py-1 rounded-md border border-[var(--border)] font-mono cursor-pointer text-[11px]">0.3×</button>
+            <button data-speed="0.6" class="speed-btn px-2 py-1 rounded-md border border-[var(--border)] font-mono cursor-pointer text-[11px]">0.6×</button>
+            <button data-speed="1" class="speed-btn active px-2 py-1 rounded-md border font-mono cursor-pointer text-[11px]">1.0×</button>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-[var(--foreground)]">Rami fragili (frattura)</span>
+            <input id="chkBreakable" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-[var(--foreground)]">Fauna spontanea</span>
+            <input id="chkWildlife" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <span class="text-[var(--foreground)]">Overlay vettori e stress</span>
+            <input id="chkVectors" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Live Physics Sparkline -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Energia & Coppia</span>
+            <span id="valEnergy" class="font-mono tabular-nums text-[var(--foreground)]">0.0 J</span>
+          </div>
+          <canvas id="telemetryCanvas" width="250" height="72" class="w-full h-[72px] rounded-lg border border-[var(--border)] bg-[var(--background)]"></canvas>
+          <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+            <span class="flex items-center gap-1"><span class="w-2 h-0.5 bg-[var(--primary)] inline-block"></span>Energia elastica</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-0.5 bg-[var(--warning)] inline-block"></span>Stress max rami</span>
+          </div>
+        </div>
+
+        <!-- Quick Spawn & Actions -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="text-[11px] font-medium text-[var(--muted-foreground)] uppercase tracking-wide">Azioni rapide</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btnClearGround" class="px-2 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--foreground)]/5 cursor-pointer text-[11px]">Pulisci oggetti</button>
+            <button id="btnGustNow" class="px-2 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--foreground)]/5 cursor-pointer text-[11px]">Raffica di vento</button>
+          </div>
+        </div>
+
+        <!-- Compact Legend -->
+        <div class="text-[11px] leading-relaxed text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] space-y-1">
+          <div><strong class="text-[var(--foreground)]">Scuoti:</strong> trascina qualsiasi ramo o il tronco; i movimenti propagano onde elastiche ai rami figli e alle mele.</div>
+          <div><strong class="text-[var(--foreground)]">Massa e inerzia:</strong> un gatto (4.2 kg) che cammina verso la punta piega molto più il ramo e ne abbassa la frequenza naturale.</div>
+          <div><strong class="text-[var(--foreground)]">Scorciatoie:</strong> <kbd class="px-1 rounded border border-[var(--border)] font-mono text-[10px]">Spazio</kbd> scossa · <kbd class="px-1 rounded border border-[var(--border)] font-mono text-[10px]">V</kbd> vettori · <kbd class="px-1 rounded border border-[var(--border)] font-mono text-[10px]">P</kbd> pausa · <kbd class="px-1 rounded border border-[var(--border)] font-mono text-[10px]">R</kbd> reset.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     1. UTILITIES, SEEDED RNG & THEME STATE
+     ===================================================================== */
+  const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const cross = (ax, ay, bx, by) => ax * by - ay * bx;
+  const dot = (ax, ay, bx, by) => ax * bx + ay * by;
+  const len = (x, y) => Math.hypot(x, y);
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  let isDarkTheme = false;
+  let cssTokens = {};
+
+  function refreshThemeTokens() {
+    const root = document.documentElement;
+    const cs = getComputedStyle(root);
+    const bg = (cs.getPropertyValue('--background') || '').trim();
+    if (root.classList.contains('dark')) {
+      isDarkTheme = true;
+    } else if (root.classList.contains('light')) {
+      isDarkTheme = false;
+    } else if (bg.startsWith('#') && bg.length >= 7) {
+      const r = parseInt(bg.slice(1, 3), 16);
+      const g = parseInt(bg.slice(3, 5), 16);
+      const b = parseInt(bg.slice(5, 7), 16);
+      isDarkTheme = (0.299 * r + 0.587 * g + 0.114 * b) < 128;
+    } else {
+      isDarkTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    cssTokens = {
+      primary: (cs.getPropertyValue('--primary') || '#3b82f6').trim(),
+      warning: (cs.getPropertyValue('--warning') || '#f59e0b').trim(),
+      error: (cs.getPropertyValue('--error') || '#ef4444').trim(),
+      success: (cs.getPropertyValue('--success') || '#22c55e').trim(),
+      foreground: (cs.getPropertyValue('--foreground') || '#1f2937').trim(),
+      muted: (cs.getPropertyValue('--muted-foreground') || '#6b7280').trim(),
+      border: (cs.getPropertyValue('--border') || '#d1d5db').trim(),
+      card: (cs.getPropertyValue('--card') || '#ffffff').trim(),
+    };
+  }
+
+  /* =====================================================================
+     2. PROCEDURAL WEB AUDIO ENGINE
+     ===================================================================== */
+  const AudioEngine = {
+    ctx: null,
+    enabled: false,
+    noiseBuf: null,
+    windGain: null,
+    windFilter: null,
+    lastImpactTime: 0,
+    lastSnapTime: 0,
+    lastChirpTime: 0,
+
+    init() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      const sr = this.ctx.sampleRate;
+      const buf = this.ctx.createBuffer(1, sr * 2, sr);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < data.length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = (b0 + b1 + b2 + white * 0.02) * 1.4;
+      }
+      this.noiseBuf = buf;
+
+      const windSrc = this.ctx.createBufferSource();
+      windSrc.buffer = buf;
+      windSrc.loop = true;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 380;
+      filter.Q.value = 0.7;
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0.0;
+      windSrc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      windSrc.start();
+      this.windFilter = filter;
+      this.windGain = gain;
+    },
+
+    setEnabled(on) {
+      this.enabled = on;
+      if (on) {
+        this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      } else if (this.windGain && this.ctx) {
+        this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+      }
+    },
+
+    updateWind(speed, canopyActivity) {
+      if (!this.enabled || !this.ctx || !this.windGain) return;
+      const now = this.ctx.currentTime;
+      const intensity = clamp((Math.abs(speed) * 0.055 + canopyActivity * 0.08), 0, 1);
+      this.windGain.gain.setTargetAtTime(intensity * 0.16, now, 0.12);
+      this.windFilter.frequency.setTargetAtTime(240 + intensity * 780, now, 0.15);
+    },
+
+    playWoodHit(impulse, radius) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastImpactTime < 0.035) return;
+      this.lastImpactTime = now;
+      const vol = clamp(impulse / 18, 0.04, 0.42);
+      const baseFreq = clamp(290 - radius * 880, 68, 280);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq * (1 + Math.random() * 0.16), now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.48, now + 0.11);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    },
+
+    playBoing(impulse) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastImpactTime < 0.04) return;
+      this.lastImpactTime = now;
+      const vol = clamp(impulse / 14, 0.05, 0.30);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160 + Math.random() * 40, now);
+      osc.frequency.exponentialRampToValueAtTime(310, now + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.15);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    },
+
+    playGroundThud(speed, mass) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastImpactTime < 0.03) return;
+      this.lastImpactTime = now;
+      const vol = clamp((speed * Math.sqrt(mass)) / 18, 0.03, 0.36);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      const f = clamp(120 - mass * 8, 42, 130);
+      osc.frequency.setValueAtTime(f, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.11);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    },
+
+    playStemPop() {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastSnapTime < 0.04) return;
+      this.lastSnapTime = now;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420 + Math.random() * 140, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.055);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    },
+
+    playBranchSnap() {
+      if (!this.enabled || !this.ctx || !this.noiseBuf) return;
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(1150, now);
+      filt.frequency.exponentialRampToValueAtTime(320, now + 0.18);
+      filt.Q.value = 1.6;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.55, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(now);
+      src.stop(now + 0.23);
+      this.playWoodHit(22, 0.18);
+    },
+
+    playChirp(startled = false) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastChirpTime < 0.25) return;
+      this.lastChirpTime = now;
+      const notes = startled ? 3 : 2;
+      for (let i = 0; i < notes; i++) {
+        const t = now + i * (startled ? 0.065 : 0.105);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const f0 = (startled ? 2800 : 2100) + Math.random() * 550;
+        osc.frequency.setValueAtTime(f0, t);
+        osc.frequency.exponentialRampToValueAtTime(f0 * (startled ? 1.45 : 1.28), t + 0.04);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.92, t + 0.08);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.10);
+      }
+    }
+  };
+
+  /* =====================================================================
+     3. WORLD GEOMETRY & PHYSICS PARAMETERS
+     ===================================================================== */
+  const WORLD_W = 14.0;
+  const WORLD_H = 8.6;
+  const TREE_X = 7.0;
+  const BASE_G = 9.81;
+
+  function groundY(x) {
+    return 0.94 + 0.13 * Math.sin((x - 1.1) * 0.42) + 0.04 * Math.cos(x * 0.85);
+  }
+  function groundSlope(x) {
+    return 0.13 * 0.42 * Math.cos((x - 1.1) * 0.42) - 0.04 * 0.85 * Math.sin(x * 0.85);
+  }
+
+  const PROJECTILE_SPECS = {
+    stone: {
+      name: 'Sasso', mass: 1.45, radius: 0.145, restitution: 0.32,
+      friction: 0.58, drag: 0.12, color: '#6b7280', maxSpeed: 21, shape: 'rock'
+    },
+    boulder: {
+      name: 'Masso', mass: 9.0, radius: 0.285, restitution: 0.22,
+      friction: 0.72, drag: 0.10, color: '#52525b', maxSpeed: 15.5, shape: 'boulder'
+    },
+    ball: {
+      name: 'Palla', mass: 0.8, radius: 0.175, restitution: 0.84,
+      friction: 0.30, drag: 0.18, color: '#e11d48', maxSpeed: 22, shape: 'ball'
+    },
+    stick: {
+      name: 'Bastone', mass: 2.2, radius: 0.065, halfLen: 0.44, restitution: 0.38,
+      friction: 0.55, drag: 0.22, color: '#78350f', maxSpeed: 19, shape: 'stick'
+    }
+  };
+
+  const ANIMAL_SPECS = {
+    bird: { name: 'Uccello', mass: 0.18, radius: 0.105, preferMinLevel: 2 },
+    squirrel: { name: 'Scoiattolo', mass: 0.90, radius: 0.155, preferMinLevel: 1 },
+    cat: { name: 'Gatto', mass: 4.2, radius: 0.235, preferMinLevel: 0 }
+  };
+
+  const params = {
+    gravity: 9.81,
+    elasticity: 1.0,
+    damping: 0.10,
+    wind: 1.8,
+    stemStrength: 1.0,
+    breakable: true,
+    wildlife: true,
+    showVectors: false,
+    timeScale: 1.0,
+    paused: false
+  };
+
+  /* =====================================================================
+     4. SIMULATION STATE
+     ===================================================================== */
+  let simTime = 0;
+  let branches = [];
+  let branchById = new Map();
+  let leaves = [];
+  let freeLeaves = [];
+  let apples = [];
+  let projectiles = [];
+  let animals = [];
+  let snappedBranches = [];
+  let particles = [];
+  let clouds = [];
+  let grassBlades = [];
+  let fireflies = [];
+  let windGusts = []; // localized gusts created by Wind tool
+  let ambientGust = 0;
+  let ambientGustTarget = 0;
+  let ambientGustTimer = 0;
+  let wildlifeTimer = 2.0;
+
+  let treeSeed = 202612;
+  let rootSwayX = 0;
+  let rootSwayVx = 0;
+  let rootSwayY = 0;
+  let rootSwayVy = 0;
+  let baseTorqueMag = 0;
+  let peakBranchStress = 0;
+  let totalElasticEnergy = 0;
+  let canopyActivity = 0;
+
+  // Sparkline history
+  const TELEM_LEN = 120;
+  const energyHist = new Float32Array(TELEM_LEN);
+  const stressHist = new Float32Array(TELEM_LEN);
+  let telemIdx = 0;
+  let telemAccum = 0;
+
+  /* =====================================================================
+     5. TREE GENERATION (Articulated Realistic Apple Tree)
+     ===================================================================== */
+  function buildBranchNode(cfg) {
+    const id = branches.length;
+    const rAvg = 0.5 * (cfg.r0 + cfg.r1);
+    // Stylized visual bark thickness > solid heartwood cross-section -> calibrate agile young apple tree (~140-180 kg total)
+    const woodDensity = 640;
+    const rawVol = Math.PI * rAvg * rAvg * cfg.length;
+    const mass = Math.max(0.22, rawVol * woodDensity * (cfg.level === 0 ? 0.34 : cfg.level === 1 ? 0.28 : 0.24));
+    // Temporary stiffness (finalized against exact subtree inertia subJ & buckling margin in createTree)
+    const I = Math.PI * Math.pow(rAvg, 4) * 0.25;
+    let baseK;
+    if (cfg.isRoot) {
+      baseK = 2200;
+    } else if (cfg.level === 0) {
+      baseK = 1400;
+    } else if (cfg.level === 1) {
+      baseK = clamp(I * 2.8e6 / cfg.length, 240, 950);
+    } else if (cfg.level === 2) {
+      baseK = clamp(I * 5.2e6 / cfg.length, 55, 260);
+    } else {
+      baseK = clamp(I * 1.2e7 / cfg.length, 10, 48);
+    }
+
+    const node = {
+      id,
+      parentId: cfg.parentId,
+      attachU: cfg.attachU,
+      level: cfg.level,
+      isRoot: !!cfg.isRoot,
+      length: cfg.length,
+      r0: cfg.r0,
+      r1: cfg.r1,
+      restAngle: cfg.restAngle,
+      naturalCurve: cfg.naturalCurve || 0,
+      plasticAngle: 0,
+      dTheta: 0,
+      omega: 0,
+      alpha: 0,
+      massWood: mass,
+      baseK,
+      breakTorque: cfg.isRoot ? Infinity : (baseK * (cfg.level === 1 ? 0.92 : cfg.level === 2 ? 0.80 : 0.72)),
+      maxAngle: cfg.isRoot ? 0.38 : cfg.level === 0 ? 0.42 : cfg.level === 1 ? 0.75 : cfg.level === 2 ? 0.98 : 1.25,
+      damage: 0,
+      broken: false,
+      children: [],
+      leaves: [],
+      apples: [],
+      // Pre-load torque so the tree supports itself naturally at BASE_G
+      preloadTorque: 0,
+      // World kinematics
+      pAx: TREE_X, pAy: groundY(TREE_X),
+      pMx: TREE_X, pMy: groundY(TREE_X),
+      pBx: TREE_X, pBy: groundY(TREE_X),
+      vAx: 0, vAy: 0,
+      vAxPrev: 0, vAyPrev: 0,
+      aAx: 0, aAy: 0,
+      worldAngle: Math.PI / 2,
+      worldOmega: 0,
+      bendCurv: 0,
+      // Aggregated subtree mass/inertia
+      subMass: mass,
+      subComX: TREE_X,
+      subComY: groundY(TREE_X),
+      subJ: (1 / 3) * mass * cfg.length * cfg.length,
+      // Frame accumulators
+      extTorque: 0,
+      stress: 0,
+      barkSeed: Math.floor(cfg.barkSeed || 1)
+    };
+
+    branches.push(node);
+    branchById.set(id, node);
+    if (cfg.parentId >= 0) {
+      branchById.get(cfg.parentId).children.push(id);
+    }
+    return node;
+  }
+
+  function createEnvironment(rng) {
+    clouds = [];
+    for (let i = 0; i < 6; i++) {
+      clouds.push({
+        x: rng() * WORLD_W,
+        y: 6.2 + rng() * 1.9,
+        scale: 0.7 + rng() * 0.85,
+        speed: 0.08 + rng() * 0.14,
+        puffs: 3 + Math.floor(rng() * 3)
+      });
+    }
+    grassBlades = [];
+    for (let i = 0; i < 150; i++) {
+      const gx = rng() * WORLD_W;
+      grassBlades.push({
+        x: gx,
+        h: 0.11 + rng() * 0.17,
+        lean: (rng() - 0.5) * 0.35,
+        phase: rng() * Math.PI * 2,
+        tint: rng()
+      });
+    }
+    fireflies = [];
+    for (let i = 0; i < 20; i++) {
+      fireflies.push({
+        x: 1.5 + rng() * (WORLD_W - 3.0),
+        y: 1.5 + rng() * 5.0,
+        phase: rng() * Math.PI * 2,
+        spd: 0.4 + rng() * 0.7,
+        drift: 0.2 + rng() * 0.4
+      });
+    }
+  }
+
+  function createTree(seed) {
+    const rng = mulberry32(seed);
+    branches = [];
+    branchById = new Map();
+    leaves = [];
+    freeLeaves = [];
+    apples = [];
+    snappedBranches = [];
+    particles = [];
+    windGusts = [];
+    animals = [];
+    rootSwayX = rootSwayVx = rootSwayY = rootSwayVy = 0;
+
+    createEnvironment(rng);
+
+    // Trunk (2 articulated segments)
+    const t0 = buildBranchNode({
+      parentId: -1, attachU: 0, level: 0, isRoot: true,
+      length: 1.18, r0: 0.29, r1: 0.22,
+      restAngle: Math.PI / 2 - 0.02, naturalCurve: 0.05, barkSeed: rng() * 9999
+    });
+    const t1 = buildBranchNode({
+      parentId: t0.id, attachU: 1.0, level: 0, isRoot: false,
+      length: 1.06, r0: 0.22, r1: 0.16,
+      restAngle: 0.04, naturalCurve: -0.05, barkSeed: rng() * 9999
+    });
+
+    // 5 Primary asymmetric boughs for a lush classic orchard apple tree
+    const primaryDefs = [
+      { parent: t1.id, u: 0.72, angle: 1.12, len: 1.62, r0: 0.115, r1: 0.068, curve: -0.14 },  // Left lower sweeping
+      { parent: t1.id, u: 0.90, angle: 0.60, len: 1.68, r0: 0.118, r1: 0.065, curve: 0.09 },   // Left upper
+      { parent: t1.id, u: 1.00, angle: 0.03, len: 1.54, r0: 0.112, r1: 0.060, curve: 0.06 },   // Central crown
+      { parent: t1.id, u: 0.92, angle: -0.58, len: 1.72, r0: 0.118, r1: 0.064, curve: -0.08 }, // Right upper
+      { parent: t1.id, u: 0.70, angle: -1.08, len: 1.58, r0: 0.114, r1: 0.066, curve: 0.14 }   // Right lower sweeping
+    ];
+
+    primaryDefs.forEach((p, idx) => {
+      const pNode = buildBranchNode({
+        parentId: p.parent, attachU: p.u, level: 1,
+        length: p.len * (0.94 + rng() * 0.12),
+        r0: p.r0, r1: p.r1,
+        restAngle: p.angle + (rng() - 0.5) * 0.08,
+        naturalCurve: p.curve,
+        barkSeed: rng() * 9999
+      });
+
+      // Secondary branches along each primary
+      const secConfigs = idx === 2
+        ? [{ u: 0.52, a: 0.68 }, { u: 0.62, a: -0.66 }, { u: 1.0, a: 0.25 }, { u: 1.0, a: -0.45 }]
+        : [{ u: 0.48, a: 0.55 }, { u: 0.68, a: -0.52 }, { u: 1.0, a: p.angle > 0 ? 0.28 : -0.28 }];
+
+      secConfigs.forEach((sc, sIdx) => {
+        const sLen = 0.88 + rng() * 0.40;
+        const sNode = buildBranchNode({
+          parentId: pNode.id, attachU: sc.u, level: 2,
+          length: sLen,
+          r0: p.r1 * 0.95, r1: p.r1 * 0.52,
+          restAngle: sc.a + (rng() - 0.5) * 0.16,
+          naturalCurve: (rng() - 0.5) * 0.16,
+          barkSeed: rng() * 9999
+        });
+
+        // Twigs from secondary
+        const numTwigs = (sIdx % 2 === 0) ? 2 : 2;
+        for (let k = 0; k < numTwigs; k++) {
+          const tU = k === 0 ? (0.58 + rng() * 0.18) : 1.0;
+          const tAng = k === 0 ? ((rng() > 0.5 ? 1 : -1) * (0.48 + rng() * 0.30)) : ((rng() - 0.5) * 0.65);
+          const twig = buildBranchNode({
+            parentId: sNode.id, attachU: tU, level: 3,
+            length: 0.46 + rng() * 0.26,
+            r0: sNode.r1 * 0.96, r1: 0.017,
+            restAngle: tAng,
+            naturalCurve: (rng() - 0.5) * 0.18,
+            barkSeed: rng() * 9999
+          });
+          populateFoliageAndApples(twig, rng, true);
+        }
+        populateFoliageAndApples(sNode, rng, false);
+      });
+    });
+
+    // Initial forward kinematics + leaf/apple world positions BEFORE mass/inertia & preload torque
+    forwardKinematics(1 / 120, true);
+    for (const lf of leaves) {
+      if (!lf.attached) continue;
+      const b = branchById.get(lf.branchId);
+      if (!b) continue;
+      const ev = evalBranch(b, lf.u);
+      const a = ev.ang + lf.offsetAngle;
+      lf.wx = ev.x + Math.cos(a) * lf.offsetDist;
+      lf.wy = ev.y + Math.sin(a) * lf.offsetDist;
+      lf.angle = a + lf.restFlutter;
+    }
+    for (const ap of apples) {
+      if (!ap.attached) continue;
+      const b = branchById.get(ap.branchId);
+      if (!b) continue;
+      const ev = evalBranch(b, ap.u);
+      ap.anchorX = ev.x;
+      ap.anchorY = ev.y;
+      const rx = ev.x - b.pAx, ry = ev.y - b.pAy;
+      ap.anchorPrevVx = b.vAx - b.worldOmega * ry;
+      ap.anchorPrevVy = b.vAy + b.worldOmega * rx;
+      ap.swingAngle = -Math.PI / 2;
+      ap.swingOmega = 0;
+      ap.wx = ev.x + Math.cos(ap.swingAngle) * ap.stemLen;
+      ap.wy = ev.y + Math.sin(ap.swingAngle) * ap.stemLen;
+      ap.prevVx = 0;
+      ap.prevVy = 0;
+    }
+    aggregateMassInertia();
+
+    for (const b of branches) {
+      // Exact botanical natural frequencies (trunk ~0.68 Hz -> twigs ~1.6 Hz)
+      // plus strict Euler gravity-buckling safety margin so branches never collapse under dead weight!
+      const wn = b.isRoot ? 4.3 : b.level === 0 ? 5.1 : b.level === 1 ? 5.4 : b.level === 2 ? 6.8 : 8.8;
+      const harmonicK = b.subJ * wn * wn;
+      const bucklingFloor = b.subMass * BASE_G * Math.max(0.45, Math.hypot(b.subComX - b.pAx, b.subComY - b.pAy)) * 3.8;
+      b.baseK = Math.max(harmonicK, bucklingFloor);
+      b.breakTorque = b.isRoot ? Infinity : b.baseK * (b.level === 1 ? 0.44 : b.level === 2 ? 0.48 : 0.52);
+
+      // Tree wood grew under nominal gravity to stay upright; apples add subtle realistic droop!
+      const comDx = b.subComX - b.pAx;
+      // Compute apple-only portion so dropping apples makes branches visibly rebound upward
+      let appleMass = 0, appleMx = 0;
+      const stack = [b.id];
+      while (stack.length) {
+        const cur = branchById.get(stack.pop());
+        for (const aid of cur.apples) {
+          const ap = apples[aid];
+          if (ap && ap.attached) {
+            appleMass += ap.mass;
+            appleMx += ap.mass * ap.wx;
+          }
+        }
+        for (const cid of cur.children) stack.push(cid);
+      }
+      const totalGravityTorque = comDx * b.subMass * (-BASE_G);
+      const appleGravityTorque = (appleMx - b.pAx * appleMass) * (-BASE_G);
+      // Support 100% of wood/leaves + 45% of apple weight at rest => realistic slight fruit droop
+      b.preloadTorque = totalGravityTorque - 0.55 * appleGravityTorque;
+    }
+
+    // Reset dynamic velocities cleanly
+    for (const b of branches) {
+      b.dTheta = 0;
+      b.omega = 0;
+      b.vAxPrev = 0;
+      b.vAyPrev = 0;
+      b.aAx = 0;
+      b.aAy = 0;
+    }
+
+    // Spawn 1 gentle songbird right away so the scene breathes life immediately!
+    spawnAnimal('bird', null, true);
+  }
+
+  function populateFoliageAndApples(branch, rng, isTwig) {
+    const leafCount = isTwig ? (6 + Math.floor(rng() * 5)) : (5 + Math.floor(rng() * 4));
+    for (let i = 0; i < leafCount; i++) {
+      const u = isTwig ? (0.18 + rng() * 0.85) : (0.28 + rng() * 0.72);
+      const side = rng() > 0.5 ? 1 : -1;
+      const offsetDist = (0.04 + rng() * 0.22) * (isTwig ? 1.0 : 1.15);
+      const relAngle = side * (0.45 + rng() * 1.15);
+      const leaf = {
+        id: leaves.length,
+        branchId: branch.id,
+        u,
+        offsetAngle: relAngle,
+        offsetDist,
+        restFlutter: (rng() - 0.5) * 0.5,
+        flutter: 0,
+        flutterV: 0,
+        size: 0.13 + rng() * 0.12,
+        mass: 0.002 + rng() * 0.002,
+        hue: rng(), // 0 = dark inner, 1 = sunlit golden-lime outer
+        layer: rng() < 0.36 ? 0 : (rng() < 0.76 ? 1 : 2),
+        attached: true,
+        wx: 0, wy: 0, angle: 0,
+        fatigue: 0,
+        strength: 0.65 + rng() * 0.85
+      };
+      leaves.push(leaf);
+      branch.leaves.push(leaf.id);
+    }
+
+    // Apples prefer twigs & outer secondary branches
+    const appleChance = isTwig ? 0.58 : 0.42;
+    if (rng() < appleChance && apples.length < 32) {
+      const count = (isTwig && rng() < 0.32) ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        if (apples.length >= 32) break;
+        const u = isTwig ? (0.42 + rng() * 0.52) : (0.45 + rng() * 0.48);
+        const ripeness = 0.28 + rng() * 0.72; // green-yellow to deep crimson
+        const radius = 0.092 + ripeness * 0.032 + rng() * 0.015;
+        const mass = 0.14 + Math.pow(radius / 0.11, 3) * 0.09; // ~0.16–0.32 kg
+        const stemLen = 0.13 + rng() * 0.08;
+        const apple = {
+          id: apples.length,
+          branchId: branch.id,
+          u,
+          attached: true,
+          radius,
+          mass,
+          ripeness,
+          stemLen,
+          // Pendulum angle in world radians (-PI/2 = straight down)
+          swingAngle: -Math.PI / 2 + (rng() - 0.5) * 0.06,
+          swingOmega: 0,
+          stemTension: mass * BASE_G,
+          stemBreak: mass * BASE_G * (4.9 - ripeness * 2.2), // greener hold tight (~4.3×g), ripest detach first (~2.7×g)
+          fatigue: 0,
+          // Free body state
+          wx: 0, wy: 0,
+          vx: 0, vy: 0,
+          prevVx: 0, prevVy: 0,
+          rot: (rng() - 0.5) * 0.4,
+          rotV: 0,
+          anchorX: 0, anchorY: 0,
+          anchorPrevVx: 0, anchorPrevVy: 0,
+          anchorAx: 0, anchorAy: 0,
+          bruise: 0,
+          grounded: false,
+          onGroundTime: 0,
+          tintSeed: rng()
+        };
+        apples.push(apple);
+        branch.apples.push(apple.id);
+      }
+    }
+  }
+
+  /* =====================================================================
+     6. CURVED BRANCH GEOMETRY HELPERS (Euler-Bernoulli Quadratic Bézier)
+     ===================================================================== */
+  function evalBranch(b, u) {
+    const t = clamp(u, 0, 1);
+    const omt = 1 - t;
+    const x = omt * omt * b.pAx + 2 * omt * t * b.pMx + t * t * b.pBx;
+    const y = omt * omt * b.pAy + 2 * omt * t * b.pMy + t * t * b.pBy;
+    const tx = 2 * omt * (b.pMx - b.pAx) + 2 * t * (b.pBx - b.pMx);
+    const ty = 2 * omt * (b.pMy - b.pAy) + 2 * t * (b.pBy - b.pMy);
+    const ang = Math.atan2(ty, tx);
+    return { x, y, tx, ty, ang, r: lerp(b.r0, b.r1, t) };
+  }
+
+  function closestPointOnSegment(px, py, ax, ay, bx, by) {
+    const abx = bx - ax, aby = by - ay;
+    const ab2 = abx * abx + aby * aby;
+    if (ab2 < 1e-8) return { t: 0, cx: ax, cy: ay, dx: px - ax, dy: py - ay, dist: Math.hypot(px - ax, py - ay) };
+    const t = clamp(((px - ax) * abx + (py - ay) * aby) / ab2, 0, 1);
+    const cx = ax + abx * t, cy = ay + aby * t;
+    const dx = px - cx, dy = py - cy;
+    return { t, cx, cy, dx, dy, dist: Math.hypot(dx, dy) };
+  }
+
+  function closestPointOnBranch(px, py, b) {
+    const c1 = closestPointOnSegment(px, py, b.pAx, b.pAy, b.pMx, b.pMy);
+    const c2 = closestPointOnSegment(px, py, b.pMx, b.pMy, b.pBx, b.pBy);
+    if (c1.dist <= c2.dist) {
+      const u = c1.t * 0.5;
+      return { u, cx: c1.cx, cy: c1.cy, dx: c1.dx, dy: c1.dy, dist: c1.dist, r: lerp(b.r0, b.r1, u) };
+    }
+    const u = 0.5 + c2.t * 0.5;
+    return { u, cx: c2.cx, cy: c2.cy, dx: c2.dx, dy: c2.dy, dist: c2.dist, r: lerp(b.r0, b.r1, u) };
+  }
+
+  /* =====================================================================
+     7. FORWARD KINEMATICS & MASS/INERTIA AGGREGATION
+     ===================================================================== */
+  function forwardKinematics(dt, snapPrev = false) {
+    const invDt = dt > 1e-5 ? 1 / dt : 0;
+    const baseGx = TREE_X + rootSwayX;
+    const baseGy = groundY(TREE_X) - 0.05 + rootSwayY;
+
+    for (let i = 0; i < branches.length; i++) {
+      const b = branches[i];
+      if (b.broken) continue;
+
+      if (b.parentId < 0) {
+        b.pAx = baseGx;
+        b.pAy = baseGy;
+        b.vAx = rootSwayVx;
+        b.vAy = rootSwayVy;
+        b.worldAngle = b.restAngle + b.plasticAngle + b.dTheta;
+        b.worldOmega = b.omega;
+      } else {
+        const p = branchById.get(b.parentId);
+        if (p.broken) {
+          b.broken = true;
+          continue;
+        }
+        const ev = evalBranch(p, b.attachU);
+        b.pAx = ev.x;
+        b.pAy = ev.y;
+        const rx = ev.x - p.pAx;
+        const ry = ev.y - p.pAy;
+        b.vAx = p.vAx - p.worldOmega * ry;
+        b.vAy = p.vAy + p.worldOmega * rx;
+        b.worldAngle = ev.ang + b.restAngle + b.plasticAngle + b.dTheta;
+        b.worldOmega = p.worldOmega + b.omega;
+      }
+
+      if (snapPrev) {
+        b.vAxPrev = b.vAx;
+        b.vAyPrev = b.vAy;
+        b.aAx = 0;
+        b.aAy = 0;
+      } else {
+        const rawAx = (b.vAx - b.vAxPrev) * invDt;
+        const rawAy = (b.vAy - b.vAyPrev) * invDt;
+        // Clamp & light EMA to keep d'Alembert coupling rock solid
+        const mag = Math.hypot(rawAx, rawAy);
+        const cap = 58.0;
+        const cAx = mag > cap ? rawAx * (cap / mag) : rawAx;
+        const cAy = mag > cap ? rawAy * (cap / mag) : rawAy;
+        b.aAx = lerp(b.aAx, cAx, 0.52);
+        b.aAy = lerp(b.aAy, cAy, 0.52);
+        b.vAxPrev = b.vAx;
+        b.vAyPrev = b.vAy;
+      }
+
+      // Compute curved endpoint & control point from bending angle!
+      const dx = Math.cos(b.worldAngle) * b.length;
+      const dy = Math.sin(b.worldAngle) * b.length;
+      b.pBx = b.pAx + dx;
+      b.pBy = b.pAy + dy;
+      const perpX = -Math.sin(b.worldAngle);
+      const perpY = Math.cos(b.worldAngle);
+      // Curvature blends natural organic growth curve + elastic beam deflection
+      const bend = b.naturalCurve + clamp((b.dTheta + b.plasticAngle) * 0.28, -0.45, 0.45);
+      b.bendCurv = bend;
+      b.pMx = b.pAx + dx * 0.5 + perpX * (bend * b.length * 0.48);
+      b.pMy = b.pAy + dy * 0.5 + perpY * (bend * b.length * 0.48);
+    }
+  }
+
+  function aggregateMassInertia() {
+    // Accumulate perched animal mass per branch first
+    const animalMassByBranch = new Float64Array(branches.length);
+    const animalMxByBranch = new Float64Array(branches.length);
+    const animalMyByBranch = new Float64Array(branches.length);
+    const animalJByBranch = new Float64Array(branches.length);
+
+    for (const an of animals) {
+      if (an.attached && an.branchId >= 0) {
+        const b = branchById.get(an.branchId);
+        if (b && !b.broken) {
+          const ev = evalBranch(b, an.u);
+          const ox = ev.x - Math.sin(ev.ang) * (ev.r + an.radius * 0.72);
+          const oy = ev.y + Math.cos(ev.ang) * (ev.r + an.radius * 0.72);
+          animalMassByBranch[b.id] += an.mass;
+          animalMxByBranch[b.id] += an.mass * ox;
+          animalMyByBranch[b.id] += an.mass * oy;
+          const d2 = (ox - b.pAx) ** 2 + (oy - b.pAy) ** 2;
+          animalJByBranch[b.id] += an.mass * d2;
+        }
+      }
+    }
+
+    // Bottom-up pass (children always have higher index than parents!)
+    for (let i = branches.length - 1; i >= 0; i--) {
+      const b = branches[i];
+      if (b.broken) {
+        b.subMass = 0;
+        b.subJ = 1;
+        continue;
+      }
+
+      const cmX = (b.pAx + b.pMx * 2 + b.pBx) * 0.25;
+      const cmY = (b.pAy + b.pMy * 2 + b.pBy) * 0.25;
+      let m = b.massWood;
+      let mx = m * cmX;
+      let my = m * cmY;
+      // Rod moment about pivot + small base inertia floor
+      let J = (1 / 3) * b.massWood * b.length * b.length + 0.04;
+
+      // Leaves mass
+      for (const lid of b.leaves) {
+        const lf = leaves[lid];
+        if (!lf || !lf.attached) continue;
+        m += lf.mass;
+        mx += lf.mass * lf.wx;
+        my += lf.mass * lf.wy;
+        const dx = lf.wx - b.pAx, dy = lf.wy - b.pAy;
+        J += lf.mass * (dx * dx + dy * dy);
+      }
+
+      // Attached apples mass
+      for (const aid of b.apples) {
+        const ap = apples[aid];
+        if (!ap || !ap.attached) continue;
+        m += ap.mass;
+        mx += ap.mass * ap.wx;
+        my += ap.mass * ap.wy;
+        const dx = ap.wx - b.pAx, dy = ap.wy - b.pAy;
+        J += ap.mass * (dx * dx + dy * dy);
+      }
+
+      // Perched animals mass (exact parallel-axis inertia!)
+      if (animalMassByBranch[i] > 0) {
+        m += animalMassByBranch[i];
+        mx += animalMxByBranch[i];
+        my += animalMyByBranch[i];
+        J += animalJByBranch[i];
+      }
+
+      // Children subtrees via Steiner's Parallel Axis Theorem
+      for (const cid of b.children) {
+        const c = branchById.get(cid);
+        if (!c || c.broken) continue;
+        m += c.subMass;
+        mx += c.subMass * c.subComX;
+        my += c.subMass * c.subComY;
+        const dx = c.subComX - b.pAx;
+        const dy = c.subComY - b.pAy;
+        J += c.subJ + c.subMass * (dx * dx + dy * dy);
+      }
+
+      b.subMass = m;
+      b.subComX = mx / m;
+      b.subComY = my / m;
+      b.subJ = Math.max(0.08, J);
+    }
+  }
+
+  /* =====================================================================
+     8. WIND FIELD
+     ===================================================================== */
+  function sampleWind(x, y, t) {
+    // Base steady wind + gentle natural organic gusts + height shear
+    const heightFactor = clamp(0.45 + (y - 1.0) * 0.14, 0.35, 1.35);
+    const wave =
+      Math.sin(t * 0.72 + x * 0.25) * 0.35 +
+      Math.sin(t * 1.9 + y * 0.5 + x * 0.18) * 0.20 +
+      Math.sin(t * 3.7 + x * 0.9) * 0.08;
+    let wx = (params.wind * (1 + wave) + ambientGust) * heightFactor;
+    let wy = Math.sin(t * 1.35 + x * 0.6) * Math.abs(params.wind) * 0.10;
+
+    // Localized interactive gusts from Wind tool
+    for (let i = windGusts.length - 1; i >= 0; i--) {
+      const g = windGusts[i];
+      const dx = x - g.x, dy = y - g.y;
+      const d2 = dx * dx + dy * dy;
+      const r2 = g.radius * g.radius;
+      if (d2 < r2) {
+        const w = (1 - d2 / r2) * (g.life / g.maxLife);
+        wx += g.vx * w;
+        wy += g.vy * w;
+      }
+    }
+    return { wx, wy };
+  }
+
+  /* =====================================================================
+     9. IMPULSE & FRACTURE PROPAGATION
+     ===================================================================== */
+  function applyBranchImpulse(branchId, cx, cy, jx, jy, shockScale = 1.0) {
+    const b = branchById.get(branchId);
+    if (!b || b.broken) return;
+
+    // Gather ancestor chain & compute compliance weights
+    const chain = [];
+    let cur = b;
+    let totalCompliance = 0;
+    while (cur && !cur.broken) {
+      const rx = cx - cur.pAx;
+      const ry = cy - cur.pAy;
+      const torque = cross(rx, ry, jx, jy);
+      const compliance = (rx * rx + ry * ry) / cur.subJ;
+      chain.push({ node: cur, torque, compliance });
+      totalCompliance += compliance;
+      cur = cur.parentId >= 0 ? branchById.get(cur.parentId) : null;
+    }
+    if (totalCompliance < 1e-8) return;
+
+    // Propagate exact impulse proportionally up the hierarchy
+    for (let i = 0; i < chain.length; i++) {
+      const entry = chain[i];
+      const n = entry.node;
+      // Local joint takes strong instantaneous impulse while ancestors share reaction torque
+      const share = i === 0 ? Math.max(0.55, entry.compliance / totalCompliance) : clamp(entry.compliance / totalCompliance * 1.15, 0.08, 0.65);
+      const dOmega = clamp((entry.torque * share) / n.subJ, -12, 12);
+      n.omega = clamp(n.omega + dOmega, -16, 16);
+
+      // Slight trunk soil knock on heavy impacts
+      if (n.isRoot) {
+        rootSwayVx = clamp(rootSwayVx + jx * 0.012, -1.8, 1.8);
+      }
+
+      // Shock damage check (stones bruise/shake limbs; heavy boulders crack & snap 1-2 targeted limbs)
+      if (params.breakable && !n.isRoot && i === 0) {
+        const jMag = Math.hypot(jx, jy);
+        const thresh = n.level === 1 ? n.r0 * 240 + 18 : n.level === 2 ? n.r0 * 180 + 8 : n.r0 * 130 + 3.2;
+        const dmgAdd = Math.max(0, (jMag * shockScale) - thresh) / (thresh * 1.45);
+        if (dmgAdd > 0.04) {
+          n.damage = clamp(n.damage + dmgAdd, 0, 1.25);
+          if (n.damage >= 1.0 && Math.abs(entry.torque) > n.breakTorque * 0.14) {
+            snapBranch(n, jx, jy);
+          }
+        }
+      }
+    }
+
+    // Immediate shockwave to apples & leaves in the hit subtree!
+    const shockMag = Math.hypot(jx, jy) * shockScale;
+    if (shockMag > 0.45) {
+      propagateShockToSubtree(b.id, cx, cy, jx, jy, shockMag);
+    }
+  }
+
+  function propagateShockToSubtree(rootBranchId, cx, cy, jx, jy, shockMag) {
+    const stack = [{ id: rootBranchId, atten: 1.0 }];
+    while (stack.length) {
+      const { id, atten } = stack.pop();
+      const b = branchById.get(id);
+      if (!b || b.broken) continue;
+
+      for (const aid of b.apples) {
+        const ap = apples[aid];
+        if (!ap || !ap.attached) continue;
+        const dist = Math.hypot(ap.wx - cx, ap.wy - cy);
+        const factor = atten * clamp(1.15 - dist * 0.45, 0.1, 1.0);
+        const jLocal = shockMag * factor;
+        ap.swingOmega = clamp(ap.swingOmega + ((jx >= 0 ? -1 : 1) * jLocal * 0.36) / (ap.mass * 3.8 + 0.3), -16, 16);
+        ap.fatigue += jLocal * 0.045 * (0.55 + ap.ripeness * 0.9) / params.stemStrength;
+        if (jLocal * 0.95 > ap.stemBreak * params.stemStrength) {
+          detachApple(ap, jx * 0.12 * factor, jy * 0.10 * factor + 0.25);
+        }
+      }
+      for (const lid of b.leaves) {
+        const lf = leaves[lid];
+        if (!lf || !lf.attached) continue;
+        const dist = Math.hypot(lf.wx - cx, lf.wy - cy);
+        const factor = atten * clamp(1.2 - dist * 0.4, 0.05, 1.0);
+        lf.flutterV += ((Math.random() - 0.5) * shockMag * 6.0) * factor;
+        if (shockMag * factor > 2.2 && Math.random() < clamp((shockMag * factor - 1.8) * 0.08, 0, 0.42)) {
+          detachLeaf(lf, jx * 0.15 * factor, jy * 0.12 * factor);
+        }
+      }
+
+      for (const cid of b.children) {
+        stack.push({ id: cid, atten: atten * 0.72 });
+      }
+    }
+  }
+
+  function snapBranch(b, impX = 0, impY = 0) {
+    if (b.broken || b.isRoot) return;
+    b.broken = true;
+    AudioEngine.playBranchSnap();
+
+    // Parent violent recoil upward from lost subtree mass!
+    const lostMass = Math.max(0.4, b.subMass);
+    if (b.parentId >= 0) {
+      const p = branchById.get(b.parentId);
+      if (p && !p.broken) {
+        const rx = b.pAx - p.pAx, ry = b.pAy - p.pAy;
+        const recoilTorque = cross(rx, ry, 0, lostMass * params.gravity * 0.16);
+        p.omega = clamp(p.omega + recoilTorque / p.subJ, -12, 12);
+      }
+    }
+
+    // Splinter particles
+    for (let k = 0; k < 14; k++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1.2 + Math.random() * 3.8;
+      particles.push({
+        type: 'splinter',
+        x: b.pAx, y: b.pAy,
+        vx: Math.cos(ang) * spd + impX * 0.12,
+        vy: Math.sin(ang) * spd + 1.4,
+        rot: Math.random() * Math.PI,
+        rotV: (Math.random() - 0.5) * 18,
+        size: 0.05 + Math.random() * 0.07,
+        life: 0.8 + Math.random() * 0.5,
+        maxLife: 1.3,
+        color: k % 3 === 0 ? '#a16207' : '#5c3a21'
+      });
+    }
+
+    // Collect snapped subtree into a falling articulated debris visual/physical body
+    const segs = [];
+    const stack = [b.id];
+    let minX = b.pAx, minY = b.pAy;
+    while (stack.length) {
+      const cur = branchById.get(stack.pop());
+      cur.broken = true;
+      segs.push({
+        ax: cur.pAx, ay: cur.pAy, mx: cur.pMx, my: cur.pMy, bx: cur.pBx, by: cur.pBy,
+        r0: cur.r0, r1: cur.r1, barkSeed: cur.barkSeed
+      });
+      // Release all apples and leaves on snapped branch
+      for (const aid of cur.apples) {
+        const ap = apples[aid];
+        if (ap && ap.attached) detachApple(ap, impX * 0.08 + (Math.random() - 0.5) * 0.8, 0.3 + Math.random() * 0.6);
+      }
+      for (const lid of cur.leaves) {
+        const lf = leaves[lid];
+        if (lf && lf.attached) detachLeaf(lf, impX * 0.05 + (Math.random() - 0.5) * 1.2, 0.2 + Math.random() * 0.8);
+      }
+      // Startle any animals on snapped branch!
+      for (const an of animals) {
+        if (an.attached && an.branchId === cur.id) {
+          startleAnimal(an, impX * 0.12, 1.5);
+        }
+      }
+      for (const cid of cur.children) stack.push(cid);
+    }
+
+    // Convert segment coords relative to center of mass
+    const cx = b.subComX || (b.pAx + b.pBx) * 0.5;
+    const cy = b.subComY || (b.pAy + b.pBy) * 0.5;
+    for (const s of segs) {
+      s.ax -= cx; s.ay -= cy;
+      s.mx -= cx; s.my -= cy;
+      s.bx -= cx; s.by -= cy;
+    }
+    const radiusEst = Math.max(0.18, b.length * 0.35);
+    snappedBranches.push({
+      x: cx, y: cy,
+      vx: clamp(impX * 0.14 + (Math.random() - 0.5) * 0.9, -4.5, 4.5),
+      vy: clamp(impY * 0.08 + 0.6, -2.5, 3.0),
+      rot: 0,
+      rotV: (Math.random() - 0.5) * 3.8 + (impX >= 0 ? -1.4 : 1.4),
+      mass: lostMass,
+      radius: radiusEst,
+      segs,
+      grounded: false
+    });
+  }
+
+  function detachApple(ap, kickVx = 0, kickVy = 0) {
+    if (!ap.attached) return;
+    ap.attached = false;
+    ap.vx = ap.prevVx + kickVx;
+    ap.vy = ap.prevVy + kickVy;
+    ap.rotV = (Math.random() - 0.5) * 5.5 + ap.swingOmega * 0.5;
+    ap.grounded = false;
+    ap.onGroundTime = 0;
+    AudioEngine.playStemPop();
+
+    // Upward recoil on host branch from lost apple mass!
+    const b = branchById.get(ap.branchId);
+    if (b && !b.broken) {
+      const rx = ap.anchorX - b.pAx, ry = ap.anchorY - b.pAy;
+      b.omega = clamp(b.omega + cross(rx, ry, 0, ap.mass * params.gravity * 0.08) / b.subJ, -12, 12);
+    }
+
+    // Tiny stem speck
+    particles.push({
+      type: 'speck', x: ap.anchorX, y: ap.anchorY,
+      vx: kickVx * 0.4 + (Math.random() - 0.5) * 0.8, vy: 0.6 + Math.random() * 0.8,
+      rot: 0, rotV: 4, size: 0.028, life: 0.5, maxLife: 0.5, color: '#65a30d'
+    });
+  }
+
+  function detachLeaf(lf, kickVx = 0, kickVy = 0) {
+    if (!lf.attached) return;
+    lf.attached = false;
+    freeLeaves.push({
+      x: lf.wx, y: lf.wy,
+      vx: kickVx + (Math.random() - 0.5) * 0.55,
+      vy: kickVy + (Math.random() - 0.5) * 0.35,
+      angle: lf.angle,
+      omega: (Math.random() - 0.5) * 5,
+      size: lf.size,
+      hue: lf.hue,
+      phase: Math.random() * Math.PI * 2,
+      grounded: false,
+      age: 0
+    });
+    if (freeLeaves.length > 260) {
+      freeLeaves.shift();
+    }
+  }
+
+  /* =====================================================================
+     10. ANIMALS (Bird 0.18 kg, Squirrel 0.9 kg, Cat 4.2 kg)
+     ===================================================================== */
+  function pickPerchBranch(type, targetX, targetY) {
+    const candidates = [];
+    for (const b of branches) {
+      if (b.broken || b.isRoot) continue;
+      if (type === 'bird' && b.level >= 2) candidates.push(b);
+      else if (type === 'squirrel' && (b.level === 1 || b.level === 2)) candidates.push(b);
+      else if (type === 'cat' && (b.level === 1 || (b.level === 2 && b.r0 >= 0.052))) candidates.push(b);
+    }
+    if (!candidates.length) return branches.find(b => !b.broken && !b.isRoot) || null;
+
+    if (targetX != null && targetY != null) {
+      let best = candidates[0], bestD = Infinity;
+      for (const b of candidates) {
+        const ev = evalBranch(b, 0.55);
+        const d = Math.hypot(ev.x - targetX, ev.y - targetY);
+        if (d < bestD) { bestD = d; best = b; }
+      }
+      return best;
+    }
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function spawnAnimal(type, targetBranchPos = null, silent = false) {
+    const spec = ANIMAL_SPECS[type];
+    const targetB = pickPerchBranch(type, targetBranchPos?.x, targetBranchPos?.y);
+    if (!targetB) return;
+
+    const uTarget = targetBranchPos
+      ? clamp(closestPointOnBranch(targetBranchPos.x, targetBranchPos.y, targetB).u, 0.2, 0.85)
+      : (0.35 + Math.random() * 0.45);
+    const fromLeft = targetBranchPos ? (targetBranchPos.x < TREE_X ? true : false) : (Math.random() < 0.5);
+
+    const an = {
+      id: Math.random().toString(36).slice(2),
+      type,
+      mass: spec.mass,
+      radius: spec.radius,
+      state: type === 'bird' ? 'flying_in' : 'approaching',
+      attached: false,
+      branchId: targetB.id,
+      u: uTarget,
+      targetU: uTarget,
+      uDir: Math.random() < 0.5 ? 1 : -1,
+      facing: fromLeft ? 1 : -1,
+      x: fromLeft ? -0.5 : WORLD_W + 0.5,
+      y: type === 'bird' ? (5.2 + Math.random() * 2.2) : groundY(fromLeft ? 0.2 : WORLD_W - 0.2) + spec.radius * 0.7,
+      vx: 0, vy: 0,
+      rot: 0,
+      rotV: 0,
+      stateTimer: 1.5 + Math.random() * 3.0,
+      animPhase: Math.random() * 6.28,
+      tailAngle: 0,
+      tailV: 0,
+      blinkTimer: 1.5 + Math.random() * 3.0,
+      isBlinking: false,
+      scaredTimer: 0,
+      pecking: false,
+      leaveAfter: 18 + Math.random() * 22
+    };
+
+    if (type !== 'bird') {
+      an.x = fromLeft ? 0.6 : WORLD_W - 0.6;
+      an.y = groundY(an.x) + an.radius * 0.65;
+    }
+
+    // Limit total active animals for clarity & performance
+    if (animals.length >= 6) {
+      const oldest = animals[0];
+      if (oldest.type === 'bird') {
+        oldest.state = 'flying_out';
+        oldest.attached = false;
+      } else {
+        animals.shift();
+      }
+    }
+
+    animals.push(an);
+    if (type === 'bird' && !silent) AudioEngine.playChirp(false);
+  }
+
+  function startleAnimal(an, kickVx = 0, kickVy = 0) {
+    if (an.state === 'flying_out' || an.state === 'leaving') return;
+    if (an.attached) {
+      const b = branchById.get(an.branchId);
+      if (b && !b.broken) {
+        const ev = evalBranch(b, an.u);
+        // Newton's 3rd law launch recoil downward on the branch!
+        applyBranchImpulse(b.id, ev.x, ev.y, -kickVx * an.mass * 0.6, -an.mass * (an.type === 'cat' ? 4.8 : an.type === 'squirrel' ? 3.5 : 2.1), 0.35);
+      }
+    }
+    an.attached = false;
+    an.scaredTimer = 1.6;
+
+    if (an.type === 'bird') {
+      an.state = 'flying_out';
+      an.vx = (an.facing || 1) * (2.6 + Math.random() * 1.4) + kickVx * 0.5;
+      an.vy = 2.4 + Math.random() * 1.2 + kickVy * 0.4;
+      AudioEngine.playChirp(true);
+    } else {
+      an.state = 'falling';
+      an.vx = (Math.random() > 0.5 ? 1 : -1) * (1.4 + Math.random() * 1.3) + kickVx * 0.45;
+      an.vy = 1.6 + Math.random() * 0.9 + kickVy * 0.3;
+    }
+  }
+
+  function stepAnimals(dt) {
+    // Spontaneous wildlife spawner
+    if (params.wildlife) {
+      wildlifeTimer -= dt;
+      if (wildlifeTimer <= 0) {
+        wildlifeTimer = 6.5 + Math.random() * 7.0;
+        if (animals.length < 3) {
+          const r = Math.random();
+          if (r < 0.55) spawnAnimal('bird');
+          else if (r < 0.85) spawnAnimal('squirrel');
+          else spawnAnimal('cat');
+        }
+      }
+    }
+
+    for (let i = animals.length - 1; i >= 0; i--) {
+      const an = animals[i];
+      an.animPhase += dt * (an.state === 'flying_in' || an.state === 'flying_out' ? 18 : 9);
+      an.blinkTimer -= dt;
+      if (an.blinkTimer <= 0) {
+        an.isBlinking = !an.isBlinking;
+        an.blinkTimer = an.isBlinking ? 0.13 : (2.2 + Math.random() * 3.5);
+      }
+      if (an.scaredTimer > 0) an.scaredTimer -= dt;
+      an.leaveAfter -= dt;
+
+      // Tail secondary spring (gives lively physics feel!)
+      const tailTarget = clamp(-an.vx * 0.12, -0.7, 0.7) + Math.sin(an.animPhase * 0.45) * 0.2;
+      an.tailV += (tailTarget - an.tailAngle) * 35 * dt - an.tailV * 5 * dt;
+      an.tailAngle += an.tailV * dt;
+
+      if (an.type === 'bird') {
+        stepBird(an, dt);
+      } else {
+        stepMammal(an, dt);
+      }
+
+      // Cull departed animals
+      if (an.x < -1.8 || an.x > WORLD_W + 1.8 || an.y > WORLD_H + 2.2) {
+        animals.splice(i, 1);
+      }
+    }
+  }
+
+  function stepBird(an, dt) {
+    const b = branchById.get(an.branchId);
+    if (an.state === 'flying_in') {
+      if (!b || b.broken) {
+        const nb = pickPerchBranch('bird');
+        if (!nb) { an.state = 'flying_out'; return; }
+        an.branchId = nb.id;
+      }
+      const tb = branchById.get(an.branchId);
+      const ev = evalBranch(tb, an.targetU);
+      const tx = ev.x, ty = ev.y + ev.r + an.radius * 0.65;
+      const dx = tx - an.x, dy = ty - an.y;
+      const dist = Math.hypot(dx, dy);
+      an.facing = dx >= 0 ? 1 : -1;
+
+      if (dist < 0.14) {
+        // Real landing deceleration impulse!
+        const jx = an.mass * an.vx;
+        const jy = an.mass * (an.vy - 0.8);
+        applyBranchImpulse(tb.id, ev.x, ev.y, jx * 1.4, jy * 1.4 - an.mass * 1.6, 0.35);
+        an.attached = true;
+        an.u = an.targetU;
+        an.state = 'perched';
+        an.stateTimer = 2.0 + Math.random() * 3.5;
+        an.rot = 0;
+        AudioEngine.playChirp(false);
+      } else {
+        const spd = clamp(dist * 2.2 + 1.6, 1.8, 5.2);
+        const wantVx = (dx / dist) * spd;
+        const wantVy = (dy / dist) * spd + Math.sin(an.animPhase * 0.5) * 0.35;
+        an.vx = lerp(an.vx, wantVx, dt * 6.5);
+        an.vy = lerp(an.vy, wantVy, dt * 6.5);
+        an.x += an.vx * dt;
+        an.y += an.vy * dt;
+        an.rot = clamp(an.vy * 0.08, -0.4, 0.4);
+      }
+    } else if (an.state === 'perched') {
+      if (!b || b.broken) { startleAnimal(an); return; }
+      const ev = evalBranch(b, an.u);
+      an.x = ev.x - Math.sin(ev.ang) * (ev.r + an.radius * 0.62);
+      an.y = ev.y + Math.cos(ev.ang) * (ev.r + an.radius * 0.62);
+      an.rot = clamp(Math.atan2(Math.sin(ev.ang), Math.cos(ev.ang)) * 0.18, -0.35, 0.35);
+
+      // Startle if branch shakes violently!
+      const bAccel = Math.hypot(b.aAx, b.aAy);
+      if (bAccel > 11.5 || Math.abs(b.omega) > 4.2) {
+        startleAnimal(an, (Math.random() - 0.5) * 2.0, 0.8);
+        return;
+      }
+
+      an.stateTimer -= dt;
+      an.pecking = (an.stateTimer < 0.45 && an.stateTimer > 0.1);
+      if (an.stateTimer <= 0) {
+        if (an.leaveAfter <= 0) {
+          startleAnimal(an);
+          return;
+        }
+        if (Math.random() < 0.55) {
+          // Small hop along same branch (push-off + landing micro-impulses!)
+          applyBranchImpulse(b.id, ev.x, ev.y, 0, -an.mass * 2.2, 0.15);
+          an.u = clamp(an.u + (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.14), 0.15, 0.92);
+          an.facing = Math.random() < 0.5 ? 1 : -1;
+          an.stateTimer = 1.4 + Math.random() * 3.0;
+          if (Math.random() < 0.35) AudioEngine.playChirp(false);
+        } else {
+          // Hop to another branch
+          const nb = pickPerchBranch('bird');
+          if (nb) {
+            applyBranchImpulse(b.id, ev.x, ev.y, 0, -an.mass * 2.4, 0.15);
+            an.attached = false;
+            an.branchId = nb.id;
+            an.targetU = 0.25 + Math.random() * 0.65;
+            an.state = 'flying_in';
+          }
+        }
+      }
+    } else if (an.state === 'flying_out') {
+      const targetDir = an.facing >= 0 ? 1 : -1;
+      an.vx = lerp(an.vx, targetDir * 4.4, dt * 3.0);
+      an.vy = lerp(an.vy, 1.85 + Math.sin(an.animPhase * 0.3) * 0.5, dt * 3.0);
+      an.x += an.vx * dt;
+      an.y += an.vy * dt;
+      an.rot = clamp(an.vy * 0.08, -0.35, 0.35);
+    }
+  }
+
+  function stepMammal(an, dt) {
+    const b = branchById.get(an.branchId);
+    const isCat = an.type === 'cat';
+
+    if (an.state === 'approaching') {
+      const tx = TREE_X + (an.x < TREE_X ? -0.25 : 0.25);
+      const dx = tx - an.x;
+      an.facing = dx >= 0 ? 1 : -1;
+      const spd = isCat ? 1.85 : 2.55;
+      an.x += an.facing * spd * dt;
+      an.y = groundY(an.x) + an.radius * 0.68 + Math.abs(Math.sin(an.animPhase)) * 0.05;
+      an.vx = an.facing * spd;
+      an.rot = groundSlope(an.x) * 0.5;
+      if (Math.abs(dx) < 0.22) {
+        if (isCat) {
+          // Cat crouches and leaps up onto a primary bough!
+          const targetB = (b && !b.broken && b.level === 1) ? b : pickPerchBranch('cat');
+          if (!targetB) { an.state = 'leaving'; return; }
+          an.branchId = targetB.id;
+          an.targetU = clamp(an.targetU || 0.45, 0.22, 0.68);
+          an.state = 'jumping';
+          const ev = evalBranch(targetB, an.targetU);
+          an.jumpStartX = an.x; an.jumpStartY = an.y;
+          an.jumpEndX = ev.x; an.jumpEndY = ev.y;
+          an.jumpT = 0; an.jumpDur = 0.68;
+          rootSwayVx -= an.facing * 0.08;
+        } else {
+          // Squirrel climbs trunk segments up to branch!
+          an.branchId = 0;
+          an.u = 0.1;
+          an.uDir = 1;
+          an.attached = true;
+          an.state = 'climbing';
+        }
+      }
+    } else if (an.state === 'climbing' || an.state === 'walking') {
+      if (!b || b.broken) { startleAnimal(an); return; }
+      const ev = evalBranch(b, an.u);
+      an.x = ev.x - Math.sin(ev.ang) * (ev.r + an.radius * 0.62);
+      an.y = ev.y + Math.cos(ev.ang) * (ev.r + an.radius * 0.62);
+      an.rot = Math.atan2(ev.ty, ev.tx);
+      if (Math.cos(an.rot) < 0) {
+        // Keep upright visually when walking left
+        an.facing = an.uDir >= 0 ? -1 : 1;
+        an.rot = Math.atan2(-ev.ty, -ev.tx);
+      } else {
+        an.facing = an.uDir >= 0 ? 1 : -1;
+      }
+
+      // Too violent shaking knocks mammals off! (Cat is heavier and loses footing more easily)
+      const accel = Math.hypot(b.aAx, b.aAy);
+      const loseFootingThresh = isCat ? 10.5 : 15.5;
+      if (accel > loseFootingThresh || Math.abs(b.omega) > (isCat ? 4.1 : 6.0)) {
+        startleAnimal(an, b.vAx * 0.4, 0.5);
+        return;
+      }
+
+      if (an.state === 'climbing') {
+        const climbSpd = 1.45 / Math.max(0.5, b.length);
+        an.u += climbSpd * dt;
+        if (an.u >= 0.96) {
+          // Climb onto a child branch
+          const kids = b.children.map(cid => branchById.get(cid)).filter(c => c && !c.broken && (isCat ? c.level <= 1 : c.level <= 2));
+          if (kids.length) {
+            const pick = kids[Math.floor(Math.random() * kids.length)];
+            an.branchId = pick.id;
+            an.u = 0.08;
+            an.uDir = 1;
+            an.state = pick.level === 0 ? 'climbing' : 'walking';
+            an.stateTimer = 2.5 + Math.random() * 4.0;
+          } else {
+            an.state = 'walking';
+            an.uDir = -1;
+            an.stateTimer = 2.0;
+          }
+        }
+      } else {
+        // Walking along branch — continuously shifting center-of-mass & torque!
+        an.stateTimer -= dt;
+        const speed = (isCat ? 0.52 : 0.92) / Math.max(0.55, b.length);
+        if (an.stateTimer > 0.8) {
+          an.u += an.uDir * speed * dt;
+          if (an.u >= (isCat ? 0.78 : 0.90)) {
+            an.u = isCat ? 0.78 : 0.90;
+            an.uDir = -1;
+          } else if (an.u <= 0.14) {
+            an.u = 0.14;
+            an.uDir = 1;
+          }
+          // Squirrel mischievously nudges ripe apples when close!
+          if (!isCat && b.apples.length > 0 && Math.random() < dt * 0.75) {
+            const aid = b.apples[Math.floor(Math.random() * b.apples.length)];
+            const ap = apples[aid];
+            if (ap && ap.attached && Math.abs(ap.u - an.u) < 0.22) {
+              ap.swingOmega += (Math.random() > 0.5 ? 1 : -1) * 5.2;
+              ap.fatigue += 0.32;
+              if (ap.fatigue > ap.stemBreak * params.stemStrength * 0.45 && Math.random() < 0.55) {
+                detachApple(ap, (Math.random() - 0.5) * 0.8, 0.2);
+              }
+            }
+          }
+        } else {
+          an.vx = 0; // pausing / sitting / balancing on swaying branch!
+        }
+
+        if (an.stateTimer <= 0) {
+          if (an.leaveAfter <= 0) {
+            // Leap gracefully down to the grass (branch springs dramatically UP!)
+            applyBranchImpulse(b.id, ev.x, ev.y, 0, -an.mass * (isCat ? 4.8 : 3.2), 0.35);
+            an.attached = false;
+            an.state = 'falling';
+            an.vx = (Math.random() < 0.5 ? -1 : 1) * (isCat ? 1.5 : 2.1);
+            an.vy = 1.6;
+            return;
+          }
+          // Decide next move: walk more, climb to another limb, or leap across!
+          const r = Math.random();
+          if (!isCat && r < 0.45) {
+            const nb = pickPerchBranch('squirrel');
+            if (nb && nb.id !== b.id) {
+              applyBranchImpulse(b.id, ev.x, ev.y, -an.uDir * 0.8, -an.mass * 3.8, 0.3);
+              an.attached = false;
+              an.state = 'jumping';
+              an.branchId = nb.id;
+              an.targetU = 0.25 + Math.random() * 0.55;
+              const tev = evalBranch(nb, an.targetU);
+              an.jumpStartX = an.x; an.jumpStartY = an.y;
+              an.jumpEndX = tev.x; an.jumpEndY = tev.y;
+              an.jumpT = 0; an.jumpDur = 0.52;
+              return;
+            }
+          }
+          an.uDir = Math.random() < 0.5 ? 1 : -1;
+          an.stateTimer = 2.8 + Math.random() * 4.2;
+        }
+      }
+    } else if (an.state === 'jumping') {
+      if (!b || b.broken) { an.state = 'falling'; return; }
+      const ev = evalBranch(b, an.targetU);
+      an.jumpT += dt / an.jumpDur;
+      const t = clamp(an.jumpT, 0, 1);
+      const px = lerp(an.jumpStartX, ev.x, t);
+      const arcH = isCat ? 1.45 : 1.05;
+      const py = lerp(an.jumpStartY, ev.y + ev.r + an.radius * 0.65, t) + 4 * arcH * t * (1 - t);
+      an.vx = (px - an.x) / Math.max(dt, 1e-4);
+      an.vy = (py - an.y) / Math.max(dt, 1e-4);
+      an.facing = an.vx >= 0 ? 1 : -1;
+      an.x = px;
+      an.y = py;
+      an.rot = clamp(an.vy * 0.08 * an.facing, -0.5, 0.5);
+      if (t >= 1) {
+        // BIG real landing impulse — unmistakably bends branch!
+        const jDown = -an.mass * (isCat ? 5.8 : 4.2);
+        applyBranchImpulse(b.id, ev.x, ev.y, an.mass * an.vx * 0.55, jDown, 0.65);
+        AudioEngine.playWoodHit(Math.abs(jDown), ev.r);
+        an.attached = true;
+        an.u = an.targetU;
+        an.state = 'walking';
+        an.stateTimer = 3.2 + Math.random() * 3.8;
+        an.rot = 0;
+      }
+    } else if (an.state === 'falling') {
+      an.vy -= params.gravity * dt;
+      an.x += an.vx * dt;
+      an.y += an.vy * dt;
+      an.rot = lerp(an.rot, 0, dt * 6); // Cats right themselves in midair!
+      const gy = groundY(an.x) + an.radius * 0.65;
+      if (an.y <= gy) {
+        an.y = gy;
+        an.vy = 0;
+        an.vx *= 0.3;
+        an.rot = 0;
+        AudioEngine.playGroundThud(4.0, an.mass);
+        spawnDust(an.x, groundY(an.x), 5);
+        if (an.leaveAfter <= 0 || an.scaredTimer > 0) {
+          an.state = 'leaving';
+        } else {
+          an.state = 'approaching';
+        }
+      }
+    } else if (an.state === 'leaving') {
+      const dir = an.x < TREE_X ? -1 : 1;
+      an.facing = dir;
+      const spd = isCat ? 2.1 : 3.2;
+      an.x += dir * spd * dt;
+      an.y = groundY(an.x) + an.radius * 0.66 + Math.abs(Math.sin(an.animPhase)) * 0.05;
+      an.rot = groundSlope(an.x) * 0.4;
+    }
+  }
+
+  /* =====================================================================
+     11. PARTICLES
+     ===================================================================== */
+  function spawnDust(x, y, count = 4) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        type: 'dust',
+        x: x + (Math.random() - 0.5) * 0.25,
+        y: y + 0.04,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 0.4 + Math.random() * 1.0,
+        rot: 0, rotV: 0,
+        size: 0.05 + Math.random() * 0.08,
+        life: 0.45 + Math.random() * 0.35,
+        maxLife: 0.8,
+        color: isDarkTheme ? '#94a3b8' : '#a8a29e'
+      });
+    }
+  }
+
+  function spawnBarkChips(x, y, nx, ny, count = 4) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.atan2(ny, nx) + (Math.random() - 0.5) * 1.5;
+      const spd = 0.8 + Math.random() * 2.4;
+      particles.push({
+        type: 'splinter',
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd + 0.5,
+        rot: Math.random() * Math.PI,
+        rotV: (Math.random() - 0.5) * 15,
+        size: 0.03 + Math.random() * 0.045,
+        life: 0.5 + Math.random() * 0.4,
+        maxLife: 0.9,
+        color: '#713f12'
+      });
+    }
+  }
+
+  /* =====================================================================
+     12. CORE FIXED-TIMESTEP PHYSICS STEP
+     ===================================================================== */
+  const FIXED_DT = 1 / 120;
+  let grabState = {
+    active: false,
+    branchId: -1,
+    u: 0.5,
+    appleId: -1,
+    targetX: 0,
+    targetY: 0,
+    forceX: 0,
+    forceY: 0
+  };
+
+  function stepPhysicsSubstep(dt) {
+    simTime += dt;
+
+    // Slow organic wind gust modulation
+    ambientGustTimer -= dt;
+    if (ambientGustTimer <= 0) {
+      ambientGustTimer = 2.0 + Math.random() * 3.5;
+      ambientGustTarget = Math.abs(params.wind) > 6
+        ? (Math.random() - 0.3) * params.wind * 0.75
+        : (Math.random() - 0.5) * 2.2;
+    }
+    ambientGust = lerp(ambientGust, ambientGustTarget, dt * 1.1);
+
+    // Update localized wind gusts
+    for (let i = windGusts.length - 1; i >= 0; i--) {
+      const g = windGusts[i];
+      g.x += g.vx * 0.25 * dt;
+      g.y += g.vy * 0.25 * dt;
+      g.life -= dt;
+      if (g.life <= 0) windGusts.splice(i, 1);
+    }
+
+    // 1. Forward kinematics & update attached leaves/apple anchors
+    forwardKinematics(dt, false);
+
+    // Compute positions of attached leaves first for mass/inertia & wind drag
+    for (let i = 0; i < leaves.length; i++) {
+      const lf = leaves[i];
+      if (!lf.attached) continue;
+      const b = branchById.get(lf.branchId);
+      if (!b || b.broken) { detachLeaf(lf, 0, 0); continue; }
+      const ev = evalBranch(b, lf.u);
+      const a = ev.ang + lf.offsetAngle;
+      lf.wx = ev.x + Math.cos(a) * lf.offsetDist;
+      lf.wy = ev.y + Math.sin(a) * lf.offsetDist;
+
+      // Flutter spring driven by wind + branch acceleration
+      const w = sampleWind(lf.wx, lf.wy, simTime);
+      const windPush = (w.wx * Math.sin(a) - w.wy * Math.cos(a)) * 1.25;
+      const inertialKick = (-b.aAx * Math.sin(a) + b.aAy * Math.cos(a)) * 0.48;
+      lf.flutterV += (-42 * lf.flutter - 4.2 * lf.flutterV + windPush + inertialKick) * dt;
+      lf.flutter = clamp(lf.flutter + lf.flutterV * dt, -1.1, 1.1);
+      lf.angle = a + lf.restFlutter + lf.flutter;
+
+      // Leaf detachment under intense wind or acceleration!
+      const stress = Math.abs(windPush) * 0.22 + Math.hypot(b.aAx, b.aAy) * 0.065;
+      if (stress > lf.strength) {
+        lf.fatigue += (stress - lf.strength) * dt * 1.6;
+        if (lf.fatigue > 1.0) {
+          detachLeaf(lf, w.wx * 0.35 + (Math.random() - 0.5) * 0.4, w.wy * 0.2 + 0.25);
+        }
+      } else {
+        lf.fatigue = Math.max(0, lf.fatigue - dt * 0.25);
+      }
+    }
+
+    // 2. Step attached pendular apples & evaluate stem tension
+    for (let i = 0; i < apples.length; i++) {
+      const ap = apples[i];
+      if (!ap.attached) continue;
+      const b = branchById.get(ap.branchId);
+      if (!b || b.broken) { detachApple(ap, 0, 0); continue; }
+      const ev = evalBranch(b, ap.u);
+      const ax = ev.x, ay = ev.y;
+      ap.anchorX = ax;
+      ap.anchorY = ay;
+
+      // Linear velocity of attachment point
+      const rx = ax - b.pAx, ry = ay - b.pAy;
+      const vAnchX = b.vAx - b.worldOmega * ry;
+      const vAnchY = b.vAy + b.worldOmega * rx;
+      const rawAax = clamp((vAnchX - ap.anchorPrevVx) / dt, -52, 52);
+      const rawAay = clamp((vAnchY - ap.anchorPrevVy) / dt, -52, 52);
+      ap.anchorPrevVx = vAnchX;
+      ap.anchorPrevVy = vAnchY;
+      ap.anchorAx = lerp(ap.anchorAx || 0, rawAax, 0.24);
+      ap.anchorAy = lerp(ap.anchorAy || 0, rawAay, 0.24);
+      const aax = ap.anchorAx;
+      const aay = ap.anchorAy;
+
+      const w = sampleWind(ap.wx || ax, ap.wy || ay, simTime);
+      const windFx = w.wx * Math.abs(w.wx) * 0.008;
+
+      // Forced damped pendulum equation about stem pivot:
+      // psi = 0 straight down -> sin(psi - (-PI/2))
+      const relAng = ap.swingAngle + Math.PI / 2;
+      const sinR = Math.sin(relAng), cosR = Math.cos(relAng);
+      const gEff = params.gravity;
+      const stemAng = -Math.PI / 2;
+      const angAccel =
+        -(gEff / ap.stemLen) * sinR
+        - (aax * cosR + aay * sinR) / ap.stemLen
+        + (windFx * cosR) / (ap.mass * ap.stemLen)
+        - 2.8 * ap.swingOmega
+        - 16.0 * (ap.swingAngle - stemAng); // torsional stem stiffness
+
+      ap.swingOmega = clamp(ap.swingOmega + angAccel * dt, -22, 22);
+      ap.swingAngle += ap.swingOmega * dt;
+
+      // Update world coordinates & velocity of apple center
+      const newX = ax + Math.cos(ap.swingAngle) * ap.stemLen;
+      const newY = ay + Math.sin(ap.swingAngle) * ap.stemLen;
+      ap.prevVx = (newX - ap.wx) / dt;
+      ap.prevVy = (newY - ap.wy) / dt;
+      ap.wx = newX;
+      ap.wy = newY;
+      ap.rot = (ap.swingAngle + Math.PI / 2) * 0.92;
+
+      // Exact physical stem tension: m * || g - a_apple || + bending fatigue
+      const centrip = ap.mass * ap.stemLen * ap.swingOmega * ap.swingOmega;
+      const loadMag = ap.mass * Math.hypot(aax - windFx / ap.mass, gEff + aay) + centrip;
+      const bendExtra = Math.abs(relAng) * ap.mass * 4.5;
+      ap.stemTension = loadMag + bendExtra;
+
+      const breakLim = ap.stemBreak * params.stemStrength;
+      if (ap.stemTension > breakLim * 0.58) {
+        ap.fatigue += (ap.stemTension - breakLim * 0.58) * dt * 0.55;
+      } else {
+        ap.fatigue = Math.max(0, ap.fatigue - dt * 0.12);
+      }
+
+      if (ap.stemTension > breakLim * 1.48 || ap.fatigue > breakLim * 0.50) {
+        detachApple(ap, clamp(ap.prevVx * 0.2, -3, 3), clamp(ap.prevVy * 0.2, -2, 2));
+      }
+    }
+
+    // 3. Recompute exact subtree masses, CoMs, and Parallel-Axis inertias
+    aggregateMassInertia();
+
+    // 4. Reset external torques & apply interactive Grab/Shake tether force
+    for (const b of branches) b.extTorque = 0;
+    grabState.forceX = 0;
+    grabState.forceY = 0;
+
+    if (grabState.active) {
+      if (grabState.appleId >= 0) {
+        const ap = apples[grabState.appleId];
+        if (ap && !ap.attached) {
+          const fx = (grabState.targetX - ap.wx) * 65 - ap.vx * 8;
+          const fy = (grabState.targetY - ap.wy) * 65 - ap.vy * 8;
+          ap.vx += (fx / ap.mass) * dt;
+          ap.vy += (fy / ap.mass) * dt;
+          grabState.forceX = fx; grabState.forceY = fy;
+        } else if (ap && ap.attached) {
+          // Pull attached apple directly -> propagates to stem tension & parent branch!
+          const fx = clamp((grabState.targetX - ap.wx) * 28, -28, 28);
+          const fy = clamp((grabState.targetY - ap.wy) * 28, -28, 28);
+          grabState.forceX = fx; grabState.forceY = fy;
+          const dist = Math.hypot(grabState.targetX - ap.anchorX, grabState.targetY - ap.anchorY);
+          ap.stemTension += Math.hypot(fx, fy);
+          if (dist > ap.stemLen * 1.75 || Math.hypot(fx, fy) > ap.stemBreak * params.stemStrength) {
+            detachApple(ap, fx * 0.14, fy * 0.14);
+          } else {
+            applyTorqueUpChain(ap.branchId, ap.anchorX, ap.anchorY, fx * 1.4, fy * 1.4);
+            ap.swingAngle = Math.atan2(grabState.targetY - ap.anchorY, grabState.targetX - ap.anchorX);
+          }
+        }
+      } else if (grabState.branchId >= 0) {
+        const gb = branchById.get(grabState.branchId);
+        if (gb && !gb.broken) {
+          const ev = evalBranch(gb, grabState.u);
+          const dx = grabState.targetX - ev.x;
+          const dy = grabState.targetY - ev.y;
+          const kGrab = gb.isRoot ? 5200 : gb.level === 0 ? 3200 : gb.level === 1 ? 850 : gb.level === 2 ? 220 : 65;
+          const fx = clamp(dx * kGrab - gb.vAx * 18, -4200, 4200);
+          const fy = clamp(dy * kGrab - gb.vAy * 18, -4200, 4200);
+          grabState.forceX = fx; grabState.forceY = fy;
+          applyTorqueUpChain(gb.id, ev.x, ev.y, fx, fy);
+          if (gb.isRoot) {
+            rootSwayVx += clamp(dx * 3.5, -6, 6) * dt;
+          }
+        }
+      }
+    }
+
+    // 5. Trunk soil root spring-damper
+    const kSoil = 950 * (0.65 + 0.35 * params.elasticity);
+    const cSoil = 24;
+    const axSoil = -kSoil * rootSwayX - cSoil * rootSwayVx;
+    rootSwayVx += axSoil * dt;
+    rootSwayX = clamp(rootSwayX + rootSwayVx * dt, -0.22, 0.22);
+
+    // 6. Compute full articulated torques & integrate angular dynamics (Leaves -> Root)
+    let sumEnergy = 0;
+    let maxStress = 0;
+    let sumOmega = 0;
+    const gRatio = params.gravity;
+    const E = params.elasticity;
+    const zeta = params.damping;
+
+    for (let i = branches.length - 1; i >= 0; i--) {
+      const b = branches[i];
+      if (b.broken) { b.stress = 0; continue; }
+
+      // Gravity torque on entire subtree minus structural wood growth pre-load
+      const rawGravTorque = (b.subComX - b.pAx) * b.subMass * (-gRatio);
+      const tauGrav = rawGravTorque - b.preloadTorque;
+
+      // Inertial (d'Alembert) base acceleration coupling -> creates true whip wave propagation!
+      const rxC = b.subComX - b.pAx;
+      const ryC = b.subComY - b.pAy;
+      const tauInertia = -cross(rxC, ryC, b.subMass * b.aAx, b.subMass * b.aAy) * 0.56;
+
+      // Aerodynamic wind drag on branch + leaves
+      const evMid = evalBranch(b, 0.65);
+      const w = sampleWind(evMid.x, evMid.y, simTime);
+      const leafArea = b.leaves.length * 0.018 + b.length * b.r0 * 1.4;
+      const relWx = w.wx - b.vAx;
+      const relWy = w.wy - b.vAy;
+      const wSpd = Math.hypot(relWx, relWy);
+      const fWx = 0.55 * leafArea * wSpd * relWx;
+      const fWy = 0.55 * leafArea * wSpd * relWy;
+      const tauWind = cross(evMid.x - b.pAx, evMid.y - b.pAy, fWx, fWy);
+
+      // Nonlinear progressive elastic restoring torque (wood stiffens slightly at extreme bend)
+      const k = b.baseK * E;
+      const tauElastic = -k * b.dTheta * (1 + 2.2 * b.dTheta * b.dTheta);
+
+      // Structural + aerodynamic critical-fraction damping
+      const cCrit = 2 * Math.sqrt(k * b.subJ);
+      const c = cCrit * zeta + leafArea * 0.35;
+      const tauDamp = -c * b.omega;
+
+      // Total torque on joint
+      let tauTotal = tauGrav + tauInertia + tauWind + tauElastic + tauDamp + b.extTorque;
+
+      // Soft reactive Newton's 3rd law transfer back into parent joint!
+      if (b.parentId >= 0) {
+        const p = branchById.get(b.parentId);
+        if (p && !p.broken) {
+          p.extTorque += clamp(-(tauElastic + tauDamp) * 0.28, -p.baseK * 0.65, p.baseK * 0.65);
+        }
+      }
+
+      // Track live stress ratio for visual heat overlay & fracture checks
+      const momentMag = Math.abs(tauElastic) + Math.abs(tauGrav) * 0.4 + Math.abs(b.extTorque) * 0.35;
+      b.stress = b.isRoot ? clamp(momentMag / (b.baseK * 0.28), 0, 1) : clamp(momentMag / b.breakTorque, 0, 1.3);
+      if (b.stress > maxStress) maxStress = b.stress;
+      if (b.isRoot) baseTorqueMag = momentMag;
+
+      // Plastic permanent bend / fracture under extreme continuous bending
+      if (params.breakable && !b.isRoot && b.stress > 1.02) {
+        b.damage += (b.stress - 1.0) * dt * 0.55;
+        b.plasticAngle = clamp(b.plasticAngle + Math.sign(b.dTheta) * (b.stress - 1.0) * dt * 0.14, -0.35, 0.35);
+        if (b.damage >= 1.0) {
+          snapBranch(b, 0, 0);
+          continue;
+        }
+      }
+
+      // Symplectic Euler with high-stiffness numerical stability guard
+      const alpha = clamp(tauTotal / b.subJ, -120, 120);
+      b.alpha = alpha;
+      b.omega = clamp(b.omega + alpha * dt, -16, 16);
+      b.dTheta += b.omega * dt;
+
+      // Soft angular stops & ground collision prevention for heavily drooping boughs
+      if (b.dTheta > b.maxAngle) {
+        b.dTheta = b.maxAngle;
+        if (b.omega > 0) b.omega *= -0.25;
+      } else if (b.dTheta < -b.maxAngle) {
+        b.dTheta = -b.maxAngle;
+        if (b.omega < 0) b.omega *= -0.25;
+      }
+      if (!b.isRoot && b.pBy < groundY(b.pBx) + 0.08) {
+        const push = (groundY(b.pBx) + 0.08) - b.pBy;
+        b.omega += (b.pBx >= b.pAx ? 1 : -1) * push * 4.5 * dt;
+        b.omega *= 0.9;
+      }
+
+      sumEnergy += 0.5 * k * b.dTheta * b.dTheta + 0.5 * b.subJ * b.omega * b.omega * 0.25;
+      sumOmega += Math.abs(b.omega);
+    }
+
+    totalElasticEnergy = sumEnergy;
+    peakBranchStress = maxStress;
+    canopyActivity = lerp(canopyActivity, sumOmega * 0.08, dt * 5);
+
+    // 7. Step falling detached apples & collisions
+    stepFreeApples(dt);
+
+    // 8. Step projectiles (stone, boulder, ball, stick) & collisions
+    stepProjectiles(dt);
+
+    // 9. Step falling snapped branches
+    stepSnappedBranches(dt);
+
+    // 10. Step fluttering free leaves
+    stepFreeLeaves(dt);
+
+    // 11. Step animals
+    stepAnimals(dt);
+
+    // 12. Step particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      if (p.type === 'dust') {
+        p.vx *= (1 - 2.2 * dt);
+        p.vy += 0.35 * dt;
+      } else {
+        p.vy -= params.gravity * dt;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.rotV * dt;
+      const gy = groundY(p.x);
+      if (p.y < gy && p.type !== 'dust') {
+        p.y = gy;
+        p.vy *= -0.25;
+        p.vx *= 0.55;
+      }
+    }
+  }
+
+  function applyTorqueUpChain(branchId, cx, cy, fx, fy) {
+    let cur = branchById.get(branchId);
+    let depth = 0;
+    while (cur && !cur.broken) {
+      const rx = cx - cur.pAx;
+      const ry = cy - cur.pAy;
+      const tau = cross(rx, ry, fx, fy);
+      cur.extTorque += tau * (depth === 0 ? 1.0 : 0.72);
+      cur = cur.parentId >= 0 ? branchById.get(cur.parentId) : null;
+      depth++;
+    }
+  }
+
+  function collideCircleWithBranches(obj, restitution, friction, shockScale = 1.0) {
+    let hit = false;
+    for (let i = 0; i < branches.length; i++) {
+      const b = branches[i];
+      if (b.broken) continue;
+      // Fast AABB reject
+      const pad = b.r0 + obj.radius + 0.35;
+      if (obj.x < Math.min(b.pAx, b.pMx, b.pBx) - pad || obj.x > Math.max(b.pAx, b.pMx, b.pBx) + pad) continue;
+      if (obj.y < Math.min(b.pAy, b.pMy, b.pBy) - pad || obj.y > Math.max(b.pAy, b.pMy, b.pBy) + pad) continue;
+
+      const cp = closestPointOnBranch(obj.x, obj.y, b);
+      const minDist = obj.radius + cp.r;
+      if (cp.dist < minDist && cp.dist > 1e-6) {
+        const nx = cp.dx / cp.dist;
+        const ny = cp.dy / cp.dist;
+        const pen = minDist - cp.dist;
+
+        // Branch velocity at contact point
+        const rx = cp.cx - b.pAx, ry = cp.cy - b.pAy;
+        const bVx = b.vAx - b.worldOmega * ry;
+        const bVy = b.vAy + b.worldOmega * rx;
+        const rvx = obj.vx - bVx;
+        const rvy = obj.vy - bVy;
+        const vn = rvx * nx + rvy * ny;
+
+        // Positional separation
+        obj.x += nx * pen * 0.92;
+        obj.y += ny * pen * 0.92;
+
+        if (vn < 0) {
+          const rCrossN = cross(rx, ry, nx, ny);
+          const invMassTree = (rCrossN * rCrossN) / Math.max(0.25, b.subJ);
+          const invMassObj = 1 / obj.mass;
+          const j = -(1 + restitution) * vn / (invMassObj + invMassTree);
+
+          obj.vx += (j * nx) * invMassObj;
+          obj.vy += (j * ny) * invMassObj;
+
+          // Tangent friction & spin
+          const tx = -ny, ty = nx;
+          const vt = rvx * tx + rvy * ty;
+          const jt = clamp(-vt * 0.35 / (invMassObj + invMassTree), -j * friction, j * friction);
+          obj.vx += jt * tx * invMassObj;
+          obj.vy += jt * ty * invMassObj;
+          if (obj.rotV !== undefined) {
+            obj.rotV = clamp(obj.rotV - (jt / Math.max(0.05, obj.mass * obj.radius)) * 0.85, -24, 24);
+          }
+
+          // Equal & opposite impulse INTO the tree hierarchy!
+          applyBranchImpulse(b.id, cp.cx, cp.cy, -(j * nx + jt * tx), -(j * ny + jt * ty), shockScale);
+
+          if (j > 0.65) {
+            if (obj.shape === 'ball') AudioEngine.playBoing(j);
+            else AudioEngine.playWoodHit(j, cp.r);
+            if (j > 2.2) spawnBarkChips(cp.cx, cp.cy, nx, ny, Math.min(8, Math.floor(j * 0.9)));
+            hit = true;
+          }
+        }
+      }
+    }
+    return hit;
+  }
+
+  function stepFreeApples(dt) {
+    for (let i = 0; i < apples.length; i++) {
+      const ap = apples[i];
+      if (ap.attached) continue;
+
+      const w = sampleWind(ap.wx, ap.wy, simTime);
+      ap.vx += (w.wx - ap.vx) * 0.35 * dt;
+      ap.vy += (-params.gravity + (w.wy - ap.vy) * 0.25) * dt;
+      ap.wx += ap.vx * dt;
+      ap.wy += ap.vy * dt;
+      ap.rot += ap.rotV * dt;
+
+      // Collide falling apple with lower branches! (causes cascading shakes)
+      const proxy = { x: ap.wx, y: ap.wy, vx: ap.vx, vy: ap.vy, mass: ap.mass, radius: ap.radius, rotV: ap.rotV };
+      if (collideCircleWithBranches(proxy, 0.34, 0.45, 0.7)) {
+        ap.wx = proxy.x; ap.wy = proxy.y; ap.vx = proxy.vx; ap.vy = proxy.vy; ap.rotV = proxy.rotV;
+      }
+
+      // Ground collision & gentle rolling on meadow slope
+      const gy = groundY(ap.wx) + ap.radius;
+      if (ap.wy <= gy) {
+        const slope = groundSlope(ap.wx);
+        const nLen = Math.hypot(-slope, 1);
+        const nx = -slope / nLen, ny = 1 / nLen;
+        const vn = ap.vx * nx + ap.vy * ny;
+        ap.wy = gy;
+        if (vn < -0.65) {
+          const impact = -vn;
+          ap.vx -= (1 + 0.36) * vn * nx;
+          ap.vy -= (1 + 0.36) * vn * ny;
+          ap.vx *= 0.84;
+          ap.rotV = -ap.vx / ap.radius;
+          if (impact > 2.4) ap.bruise = clamp(ap.bruise + (impact - 2.2) * 0.14, 0, 1);
+          AudioEngine.playGroundThud(impact, ap.mass);
+          if (impact > 3.2) spawnDust(ap.wx, groundY(ap.wx), 3);
+        } else {
+          ap.vy = Math.max(0, ap.vy);
+          // Slope gravity acceleration while rolling
+          ap.vx -= params.gravity * slope * 0.85 * dt;
+          ap.vx *= (1 - 2.4 * dt);
+          if (Math.abs(ap.vx) < 0.03) ap.vx = 0;
+          ap.rotV = -ap.vx / ap.radius;
+          ap.grounded = true;
+          ap.onGroundTime += dt;
+        }
+      } else {
+        ap.grounded = false;
+      }
+
+      // Keep inside screen margins gently
+      if (ap.wx < ap.radius) { ap.wx = ap.radius; ap.vx = Math.abs(ap.vx) * 0.5; }
+      if (ap.wx > WORLD_W - ap.radius) { ap.wx = WORLD_W - ap.radius; ap.vx = -Math.abs(ap.vx) * 0.5; }
+
+      // Falling apple colliding with other apples (knocking ripe ones loose or piling!)
+      for (let j = i + 1; j < apples.length; j++) {
+        const o = apples[j];
+        const dx = o.wx - ap.wx, dy = o.wy - ap.wy;
+        const minD = ap.radius + o.radius;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minD * minD && d2 > 1e-8) {
+          const d = Math.sqrt(d2);
+          const nx = dx / d, ny = dy / d;
+          const pen = minD - d;
+          if (o.attached) {
+            // Knock attached apple!
+            const relVx = ap.vx - o.prevVx, relVy = ap.vy - o.prevVy;
+            const vn = relVx * nx + relVy * ny;
+            if (vn > 0.35) {
+              o.swingOmega += (ap.vx >= 0 ? 1 : -1) * vn * 5.0;
+              o.fatigue += vn * 0.28;
+              if (vn * ap.mass * 2.8 > o.stemBreak * params.stemStrength * 0.55) {
+                detachApple(o, ap.vx * 0.5, ap.vy * 0.35);
+              }
+              ap.vx -= nx * vn * 0.45;
+              ap.vy -= ny * vn * 0.45;
+            }
+          } else {
+            // Elastic circle-circle between two free apples
+            const inv1 = 1 / ap.mass, inv2 = 1 / o.mass;
+            const invSum = inv1 + inv2;
+            ap.wx -= nx * pen * (inv1 / invSum);
+            ap.wy -= ny * pen * (inv1 / invSum);
+            o.wx += nx * pen * (inv2 / invSum);
+            o.wy += ny * pen * (inv2 / invSum);
+            const rvx = o.vx - ap.vx, rvy = o.vy - ap.vy;
+            const vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              const jImp = -(1 + 0.35) * vn / invSum;
+              ap.vx -= jImp * nx * inv1; ap.vy -= jImp * ny * inv1;
+              o.vx += jImp * nx * inv2; o.vy += jImp * ny * inv2;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function stepProjectiles(dt) {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.age += dt;
+      if (p.age > 35 && projectiles.length > 14) { projectiles.splice(i, 1); continue; }
+
+      const w = sampleWind(p.x, p.y, simTime);
+      p.vx += (w.wx - p.vx) * p.drag * dt;
+      p.vy += (-params.gravity + (w.wy - p.vy) * p.drag * 0.5) * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.rotV * dt;
+
+      // Branch collision (sticks test both endpoints + center!)
+      if (p.shape === 'stick') {
+        const dx = Math.cos(p.rot) * p.halfLen;
+        const dy = Math.sin(p.rot) * p.halfLen;
+        const probes = [
+          { ox: -dx, oy: -dy }, { ox: 0, oy: 0 }, { ox: dx, oy: dy }
+        ];
+        for (const pr of probes) {
+          const proxy = {
+            x: p.x + pr.ox, y: p.y + pr.oy,
+            vx: p.vx - p.rotV * pr.oy, vy: p.vy + p.rotV * pr.ox,
+            mass: p.mass, radius: p.radius, rotV: p.rotV, shape: p.shape
+          };
+          if (collideCircleWithBranches(proxy, p.restitution, p.friction, 1.35)) {
+            p.x = proxy.x - pr.ox; p.y = proxy.y - pr.oy;
+            p.vx = lerp(p.vx, proxy.vx, 0.7);
+            p.vy = lerp(p.vy, proxy.vy, 0.7);
+            p.rotV = clamp(p.rotV + (Math.random() - 0.5) * 4, -18, 18);
+          }
+        }
+      } else {
+        collideCircleWithBranches(p, p.restitution, p.friction, p.shape === 'boulder' ? 1.85 : 1.15);
+      }
+
+      // Direct hit on leaves (sweeps a lively trail of fluttering detached leaves!)
+      const spd = Math.hypot(p.vx, p.vy);
+      if (spd > 2.2) {
+        const sweepR = p.radius + (p.shape === 'stick' ? 0.3 : 0.14);
+        for (let k = 0; k < leaves.length; k++) {
+          const lf = leaves[k];
+          if (!lf.attached) continue;
+          const dx = lf.wx - p.x, dy = lf.wy - p.y;
+          if (dx * dx + dy * dy < sweepR * sweepR) {
+            lf.flutterV += spd * 2.5 * (Math.random() > 0.5 ? 1 : -1);
+            if (Math.random() < clamp(spd * 0.045, 0.06, 0.5)) {
+              detachLeaf(lf, p.vx * 0.25 + (Math.random() - 0.5) * 1.2, p.vy * 0.18 + 0.5);
+            }
+          }
+        }
+      }
+
+      // Collision with apples (both attached AND on the ground!)
+      for (let k = 0; k < apples.length; k++) {
+        const ap = apples[k];
+        const dx = ap.wx - p.x, dy = ap.wy - p.y;
+        const minD = ap.radius + (p.shape === 'stick' ? p.radius * 1.8 : p.radius);
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minD * minD && d2 > 1e-8) {
+          const d = Math.sqrt(d2);
+          const nx = dx / d, ny = dy / d;
+          if (ap.attached) {
+            detachApple(ap, p.vx * 0.65 + nx * 1.8, p.vy * 0.55 + ny * 1.2);
+            ap.bruise = clamp(ap.bruise + 0.28, 0, 1);
+            p.vx *= 0.94; p.vy *= 0.94;
+          } else {
+            const inv1 = 1 / p.mass, inv2 = 1 / ap.mass;
+            const pen = minD - d;
+            p.x -= nx * pen * (inv1 / (inv1 + inv2));
+            p.y -= ny * pen * (inv1 / (inv1 + inv2));
+            ap.wx += nx * pen * (inv2 / (inv1 + inv2));
+            ap.wy += ny * pen * (inv2 / (inv1 + inv2));
+            const rvx = ap.vx - p.vx, rvy = ap.vy - p.vy;
+            const vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              const j = -(1 + Math.max(p.restitution, 0.45)) * vn / (inv1 + inv2);
+              p.vx -= j * nx * inv1; p.vy -= j * ny * inv1;
+              ap.vx += j * nx * inv2; ap.vy += j * ny * inv2;
+              if (-vn > 2.2) ap.bruise = clamp(ap.bruise + 0.25, 0, 1);
+            }
+          }
+        }
+      }
+
+      // Startle animals if projectile flies close or strikes them!
+      for (const an of animals) {
+        const d = Math.hypot(an.x - p.x, an.y - p.y);
+        if (d < p.radius + an.radius + 0.85 && spd > 1.8 && an.scaredTimer <= 0) {
+          startleAnimal(an, p.vx * 0.45, Math.abs(p.vy) * 0.2 + 1.0);
+        }
+      }
+
+      // Ground bounce & friction
+      const gy = groundY(p.x) + (p.shape === 'stick' ? p.radius + Math.abs(Math.sin(p.rot)) * p.halfLen * 0.45 : p.radius);
+      if (p.y <= gy) {
+        const slope = groundSlope(p.x);
+        const nLen = Math.hypot(-slope, 1);
+        const nx = -slope / nLen, ny = 1 / nLen;
+        const vn = p.vx * nx + p.vy * ny;
+        p.y = gy;
+        if (vn < -0.5) {
+          const imp = -vn;
+          p.vx -= (1 + p.restitution) * vn * nx;
+          p.vy -= (1 + p.restitution) * vn * ny;
+          p.vx *= (1 - p.friction * 0.28);
+          p.rotV = -p.vx / Math.max(0.1, p.radius);
+          if (p.shape === 'ball') AudioEngine.playBoing(imp * p.mass);
+          else AudioEngine.playGroundThud(imp, p.mass);
+          if (imp > 3.0) spawnDust(p.x, groundY(p.x), Math.min(10, Math.floor(p.mass * 1.1 + 2)));
+        } else {
+          p.vy = Math.max(0, p.vy);
+          p.vx -= params.gravity * slope * 0.9 * dt;
+          p.vx *= (1 - p.friction * 4.5 * dt);
+          if (Math.abs(p.vx) < 0.03) p.vx = 0;
+          if (p.shape === 'stick') {
+            p.rot = lerp(p.rot, Math.round(p.rot / Math.PI) * Math.PI, dt * 8);
+            p.rotV *= 0.8;
+          } else {
+            p.rotV = -p.vx / p.radius;
+          }
+        }
+      }
+
+      // Soft horizontal world walls
+      if (p.x < p.radius) { p.x = p.radius; p.vx = Math.abs(p.vx) * 0.6; }
+      if (p.x > WORLD_W - p.radius) { p.x = WORLD_W - p.radius; p.vx = -Math.abs(p.vx) * 0.6; }
+    }
+  }
+
+  function stepSnappedBranches(dt) {
+    for (let i = 0; i < snappedBranches.length; i++) {
+      const sb = snappedBranches[i];
+      if (sb.grounded && Math.abs(sb.vx) < 0.03 && Math.abs(sb.rotV) < 0.03) continue;
+      sb.vy -= params.gravity * dt;
+      sb.x += sb.vx * dt;
+      sb.y += sb.vy * dt;
+      sb.rot += sb.rotV * dt;
+      const gy = groundY(sb.x) + sb.radius * 0.45;
+      if (sb.y <= gy) {
+        sb.y = gy;
+        if (sb.vy < -1.0) {
+          AudioEngine.playGroundThud(-sb.vy, sb.mass);
+          spawnDust(sb.x, groundY(sb.x), 6);
+          sb.vy *= -0.22;
+          sb.vx *= 0.55;
+          sb.rotV *= 0.45;
+        } else {
+          sb.vy = 0;
+          sb.vx *= (1 - 5.0 * dt);
+          sb.rotV *= (1 - 6.0 * dt);
+          sb.grounded = true;
+        }
+      }
+    }
+  }
+
+  function stepFreeLeaves(dt) {
+    for (let i = 0; i < freeLeaves.length; i++) {
+      const lf = freeLeaves[i];
+      lf.age += dt;
+      const w = sampleWind(lf.x, lf.y, simTime);
+      const gy = groundY(lf.x) + 0.025;
+      if (lf.y <= gy) {
+        lf.y = gy;
+        lf.grounded = true;
+        // Grounded leaves gently rustle & slide if strong wind blows
+        if (Math.abs(w.wx) > 5.0) {
+          lf.vx = lerp(lf.vx, w.wx * 0.16, dt * 3);
+          lf.x = clamp(lf.x + lf.vx * dt, 0.2, WORLD_W - 0.2);
+          lf.angle += lf.vx * 2 * dt;
+        } else {
+          lf.vx *= 0.88;
+        }
+        continue;
+      }
+
+      // Authentic fluttering falling-leaf aerodynamics:
+      // anisotropic drag (high perpendicular to leaf face, low edge-on) + side-to-side rocking!
+      lf.phase += dt * 4.2;
+      const flutterTorque = Math.sin(lf.phase + lf.hue * 5) * 3.8 + (w.wx - lf.vx) * 1.4;
+      lf.omega = clamp(lf.omega + (flutterTorque - lf.omega * 2.8) * dt, -6.5, 6.5);
+      lf.angle += lf.omega * dt;
+
+      const sinA = Math.sin(lf.angle), cosA = Math.cos(lf.angle);
+      const relVx = lf.vx - w.wx, relVy = lf.vy - w.wy;
+      const normalComp = relVx * (-sinA) + relVy * cosA;
+      const dragFx = -normalComp * (-sinA) * 5.2 - relVx * 0.7;
+      const dragFy = -normalComp * cosA * 5.2 - relVy * 0.7;
+
+      lf.vx += dragFx * dt;
+      lf.vy += (-params.gravity * 0.34 + dragFy) * dt;
+      lf.x += lf.vx * dt;
+      lf.y += lf.vy * dt;
+
+      if (lf.x < 0.05) lf.x = WORLD_W - 0.1;
+      if (lf.x > WORLD_W - 0.05) lf.x = 0.1;
+    }
+  }
+
+  /* =====================================================================
+     13. PAINTERLY CANVAS RENDERER (Light & Dark Adaptive Themes)
+     ===================================================================== */
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const telemCanvas = document.getElementById('telemetryCanvas');
+  const tctx = telemCanvas.getContext('2d');
+
+  let view = { w: 1, h: 1, scale: 1, offX: 0, offY: 0, dpr: 1 };
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    view.dpr = dpr;
+    view.w = Math.max(1, rect.width);
+    view.h = Math.max(1, rect.height);
+    canvas.width = Math.round(view.w * dpr);
+    canvas.height = Math.round(view.h * dpr);
+    // Fit virtual orchard nicely across desktop & narrow mobile screens
+    const scaleX = view.w / WORLD_W;
+    const scaleY = view.h / WORLD_H;
+    view.scale = Math.min(scaleX, scaleY * 1.05);
+    // On very narrow mobile screens zoom slightly toward tree while keeping grass visible
+    if (view.w < 540) {
+      view.scale = Math.max(view.w / 10.2, view.h / WORLD_H * 0.78);
+    }
+    view.offX = (view.w - WORLD_W * view.scale) * 0.5;
+    view.offY = view.h - (view.h - WORLD_H * view.scale) * 0.35;
+  }
+
+  // World (Y-up meters) -> Screen (Y-down pixels)
+  const wx2sx = x => view.offX + x * view.scale;
+  const wy2sy = y => view.offY - y * view.scale;
+  const sx2wx = sx => (sx - view.offX) / view.scale;
+  const sy2wy = sy => (view.offY - sy) / view.scale;
+
+  // Palette switcher (warm Italian afternoon light theme / serene twilight dark theme)
+  function getPalette() {
+    if (isDarkTheme) {
+      return {
+        skyTop: '#0f172a', skyMid: '#1e293b', skyHorizon: '#3b4a63',
+        sunCore: '#fef08a', sunGlow: 'rgba(253,224,71,0.16)', sunX: 11.4, sunY: 6.9,
+        cloud: 'rgba(203,213,225,0.18)',
+        hillFar: '#1e2f3d', hillMid: '#1b3634',
+        groundTop: '#24472f', groundBot: '#132419',
+        grassLight: '#4d7c49', grassDark: '#264528',
+        shadow: 'rgba(5,10,16,0.42)',
+        barkDark: '#2b1d15', barkMid: '#493123', barkLight: '#73513a',
+        leafPalettes: [
+          ['#1a3d28', '#224f34'],
+          ['#286137', '#357a42'],
+          ['#488f46', '#6ca84d']
+        ],
+        woodStressLow: '#493123'
+      };
+    }
+    return {
+      skyTop: '#7cc4fa', skyMid: '#bfe4fb', skyHorizon: '#fef6e4',
+      sunCore: '#fffbeb', sunGlow: 'rgba(253,224,71,0.34)', sunX: 11.2, sunY: 6.8,
+      cloud: 'rgba(255,255,255,0.78)',
+      hillFar: '#b8d8be', hillMid: '#8fc089',
+      groundTop: '#79b259', groundBot: '#467432',
+      grassLight: '#97ca5b', grassDark: '#4f8233',
+      shadow: 'rgba(28,58,25,0.22)',
+      barkDark: '#3f2719', barkMid: '#63402a', barkLight: '#8c6042',
+      leafPalettes: [
+        ['#2f6234', '#3b773c'],
+        ['#45893e', '#5ca443'],
+        ['#78b847', '#a6cf52']
+      ],
+      woodStressLow: '#63402a'
+    };
+  }
+
+  function drawSkyAndHills(pal) {
+    // Sky gradient
+    const skyG = ctx.createLinearGradient(0, 0, 0, view.h);
+    skyG.addColorStop(0, pal.skyTop);
+    skyG.addColorStop(0.58, pal.skyMid);
+    skyG.addColorStop(0.92, pal.skyHorizon);
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, view.w, view.h);
+
+    // Sun / Moon soft atmospheric halo
+    const sunSx = wx2sx(pal.sunX), sunSy = wy2sy(pal.sunY);
+    const halo = ctx.createRadialGradient(sunSx, sunSy, 6, sunSx, sunSy, view.scale * 2.8);
+    halo.addColorStop(0, pal.sunGlow);
+    halo.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(sunSx, sunSy, view.scale * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pal.sunCore;
+    ctx.beginPath();
+    ctx.arc(sunSx, sunSy, view.scale * (isDarkTheme ? 0.34 : 0.42), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle stars in dark theme
+    if (isDarkTheme) {
+      ctx.fillStyle = 'rgba(248,250,252,0.55)';
+      for (let i = 0; i < 28; i++) {
+        const sx = ((i * 197.3) % 100) * 0.01 * view.w;
+        const sy = ((i * 73.1) % 45) * 0.01 * view.h;
+        const tw = 0.6 + 0.4 * Math.sin(simTime * 1.5 + i * 2.1);
+        ctx.globalAlpha = tw * 0.65;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3 === 0 ? 1.5 : 1.0), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Drifting soft clouds
+    ctx.fillStyle = pal.cloud;
+    for (const c of clouds) {
+      const cx = ((c.x + simTime * (c.speed + params.wind * 0.018)) % (WORLD_W + 4) + (WORLD_W + 4)) % (WORLD_W + 4) - 2;
+      const sx = wx2sx(cx), sy = wy2sy(c.y);
+      const r = c.scale * view.scale * 0.32;
+      ctx.beginPath();
+      for (let p = 0; p < c.puffs; p++) {
+        const px = sx + (p - (c.puffs - 1) * 0.5) * r * 1.15;
+        const py = sy - Math.sin((p / (c.puffs - 1 || 1)) * Math.PI) * r * 0.35;
+        ctx.arc(px, py, r * (p === 1 ? 1.1 : 0.82), 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // Distant rolling hills
+    ctx.fillStyle = pal.hillFar;
+    ctx.beginPath();
+    ctx.moveTo(0, view.h);
+    for (let sx = 0; sx <= view.w + 40; sx += 24) {
+      const x = sx2wx(sx);
+      const y = 2.05 + 0.55 * Math.sin(x * 0.28 + 0.4) + 0.22 * Math.cos(x * 0.65);
+      ctx.lineTo(sx, wy2sy(y));
+    }
+    ctx.lineTo(view.w, view.h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = pal.hillMid;
+    ctx.beginPath();
+    ctx.moveTo(0, view.h);
+    for (let sx = 0; sx <= view.w + 40; sx += 24) {
+      const x = sx2wx(sx);
+      const y = 1.48 + 0.34 * Math.sin(x * 0.36 + 2.1) + 0.14 * Math.cos(x * 0.9);
+      ctx.lineTo(sx, wy2sy(y));
+    }
+    ctx.lineTo(view.w, view.h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Foreground meadow terrain
+    const grG = ctx.createLinearGradient(0, wy2sy(1.25), 0, view.h);
+    grG.addColorStop(0, pal.groundTop);
+    grG.addColorStop(1, pal.groundBot);
+    ctx.fillStyle = grG;
+    ctx.beginPath();
+    ctx.moveTo(0, view.h);
+    for (let sx = 0; sx <= view.w + 30; sx += 16) {
+      ctx.lineTo(sx, wy2sy(groundY(sx2wx(sx))));
+    }
+    ctx.lineTo(view.w, view.h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dynamic dappled ground shadow directly beneath the live swaying canopy!
+    const rootB = branches[0];
+    if (rootB) {
+      let cxSum = 0, wSum = 0;
+      for (const b of branches) {
+        if (!b.broken && b.level >= 2) {
+          cxSum += b.pBx * (1 + b.leaves.length);
+          wSum += (1 + b.leaves.length);
+        }
+      }
+      const canopyCenterX = wSum > 0 ? cxSum / wSum : TREE_X;
+      const shOffset = (canopyCenterX - pal.sunX) * 0.18;
+      const shSx = wx2sx(canopyCenterX + shOffset * 0.45);
+      const shSy = wy2sy(groundY(canopyCenterX) - 0.02);
+      ctx.save();
+      ctx.fillStyle = pal.shadow;
+      ctx.beginPath();
+      ctx.ellipse(shSx, shSy, view.scale * 2.55, view.scale * 0.24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawGrass(pal) {
+    ctx.lineCap = 'round';
+    for (const g of grassBlades) {
+      const gy = groundY(g.x);
+      const sx = wx2sx(g.x), sy = wy2sy(gy);
+      if (sx < -20 || sx > view.w + 20) continue;
+      const w = sampleWind(g.x, gy + 0.1, simTime);
+      const sway = g.lean + clamp(w.wx * 0.045, -0.55, 0.55) + Math.sin(simTime * 2.2 + g.phase) * 0.08;
+      const hPx = g.h * view.scale;
+      ctx.strokeStyle = g.tint > 0.45 ? pal.grassLight : pal.grassDark;
+      ctx.lineWidth = Math.max(1.2, view.scale * 0.026);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + 2);
+      ctx.quadraticCurveTo(sx + sway * hPx * 0.5, sy - hPx * 0.55, sx + sway * hPx, sy - hPx);
+      ctx.stroke();
+    }
+  }
+
+  function drawCurvedBranch(b, pal, overrideColor = null) {
+    const steps = b.level === 0 ? 10 : b.level === 1 ? 8 : 6;
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const omt = 1 - u;
+      const x = omt * omt * b.pAx + 2 * omt * u * b.pMx + u * u * b.pBx;
+      const y = omt * omt * b.pAy + 2 * omt * u * b.pMy + u * u * b.pBy;
+      const tx = 2 * omt * (b.pMx - b.pAx) + 2 * u * (b.pBx - b.pMx);
+      const ty = 2 * omt * (b.pMy - b.pAy) + 2 * u * (b.pBy - b.pMy);
+      const tl = Math.hypot(tx, ty) || 1;
+      const nx = -ty / tl, ny = tx / tl;
+      const r = lerp(b.r0, b.r1, u);
+      pts.push({ sx: wx2sx(x), sy: wy2sy(y), nx, ny, rPx: r * view.scale });
+    }
+
+    // Tapered organic bark polygon
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const lx = p.sx + p.nx * p.rPx;
+      const ly = p.sy - p.ny * p.rPx;
+      if (i === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
+    }
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const p = pts[i];
+      ctx.lineTo(p.sx - p.nx * p.rPx, p.sy + p.ny * p.rPx);
+    }
+    ctx.closePath();
+
+    // Base fill: stress heat tint when Vector overlay active!
+    if (overrideColor) {
+      ctx.fillStyle = overrideColor;
+    } else if (params.showVectors && b.stress > 0.18) {
+      const s = clamp(b.stress, 0, 1);
+      const r = Math.round(lerp(99, 239, s));
+      const g = Math.round(lerp(130, 68, s));
+      const bl = Math.round(lerp(64, 52, s));
+      ctx.fillStyle = `rgb(${r},${g},${bl})`;
+    } else {
+      ctx.fillStyle = pal.barkMid;
+    }
+    ctx.fill();
+
+    // Rounded joint cap to eliminate cracks at branch forks
+    ctx.fillStyle = ctx.fillStyle;
+    ctx.beginPath();
+    ctx.arc(pts[0].sx, pts[0].sy, pts[0].rPx * 0.98, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sunlit right edge highlight & shadowed left bark edge
+    if (!overrideColor) {
+      ctx.strokeStyle = pal.barkLight;
+      ctx.lineWidth = Math.max(1, pts[0].rPx * 0.28);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const hx = p.sx - p.nx * p.rPx * 0.58;
+        const hy = p.sy + p.ny * p.rPx * 0.58;
+        if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = pal.barkDark;
+      ctx.lineWidth = Math.max(1, pts[0].rPx * 0.30);
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const sx = p.sx + p.nx * p.rPx * 0.65;
+        const sy = p.sy - p.ny * p.rPx * 0.65;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Subtle bark crack indicator when branch is damaged (>20%)
+      if (b.damage > 0.20) {
+        const p0 = pts[0];
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = Math.max(1.2, b.damage * 2.5);
+        ctx.beginPath();
+        ctx.moveTo(p0.sx - p0.nx * p0.rPx * 0.4, p0.sy + p0.ny * p0.rPx * 0.4);
+        ctx.lineTo(p0.sx + p0.nx * p0.rPx * 0.2, p0.sy - p0.ny * p0.rPx * 0.2 + 3);
+        ctx.lineTo(p0.sx + p0.nx * p0.rPx * 0.5, p0.sy - p0.ny * p0.rPx * 0.4);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawRootButtresses(pal) {
+    const b0 = branches[0];
+    if (!b0) return;
+    const bx = wx2sx(b0.pAx), by = wy2sy(groundY(TREE_X) - 0.03);
+    const s = view.scale;
+    ctx.fillStyle = pal.barkMid;
+    ctx.beginPath();
+    ctx.moveTo(bx - s * 0.62, by + s * 0.07);
+    ctx.quadraticCurveTo(bx - s * 0.30, by - s * 0.08, bx - s * 0.22, by - s * 0.44);
+    ctx.lineTo(bx + s * 0.22, by - s * 0.44);
+    ctx.quadraticCurveTo(bx + s * 0.30, by - s * 0.08, bx + s * 0.62, by + s * 0.07);
+    ctx.quadraticCurveTo(bx, by + s * 0.14, bx - s * 0.62, by + s * 0.07);
+    ctx.fill();
+
+    // Root highlight ridge
+    ctx.strokeStyle = pal.barkDark;
+    ctx.lineWidth = Math.max(1.5, s * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(bx - s * 0.24, by - s * 0.25);
+    ctx.quadraticCurveTo(bx - s * 0.36, by - s * 0.02, bx - s * 0.52, by + s * 0.06);
+    ctx.stroke();
+  }
+
+  function drawLeafShape(sx, sy, sizePx, angle, colors) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-angle);
+    const L = sizePx * 1.15;
+    const W = sizePx * 0.58;
+    ctx.fillStyle = colors[0];
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.25, 0);
+    ctx.quadraticCurveTo(L * 0.25, -W, L, 0);
+    ctx.quadraticCurveTo(L * 0.25, W, -L * 0.25, 0);
+    ctx.fill();
+    // Sunlit half vein
+    ctx.fillStyle = colors[1];
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.2, 0);
+    ctx.quadraticCurveTo(L * 0.25, -W * 0.85, L * 0.96, 0);
+    ctx.lineTo(-L * 0.2, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLeavesLayer(layer, pal) {
+    const sets = pal.leafPalettes[layer];
+    for (let i = 0; i < leaves.length; i++) {
+      const lf = leaves[i];
+      if (!lf.attached || lf.layer !== layer) continue;
+      drawLeafShape(wx2sx(lf.wx), wy2sy(lf.wy), lf.size * view.scale, lf.angle, sets);
+    }
+  }
+
+  function drawFreeLeaves(pal) {
+    for (const lf of freeLeaves) {
+      const sets = pal.leafPalettes[lf.hue < 0.35 ? 0 : lf.hue < 0.75 ? 1 : 2];
+      drawLeafShape(wx2sx(lf.x), wy2sy(lf.y), lf.size * view.scale, lf.angle, sets);
+    }
+  }
+
+  function drawApple(ap) {
+    const sx = wx2sx(ap.wx), sy = wy2sy(ap.wy);
+    const r = ap.radius * view.scale;
+
+    // Physical pendular stem if attached
+    if (ap.attached) {
+      const ax = wx2sx(ap.anchorX), ay = wy2sy(ap.anchorY);
+      const tRatio = clamp(ap.stemTension / (ap.stemBreak * params.stemStrength), 0, 1);
+      ctx.strokeStyle = tRatio > 0.7 ? '#ef4444' : '#5b3a22';
+      ctx.lineWidth = Math.max(1.4, r * 0.16);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(sx, sy - r * 0.72);
+      ctx.stroke();
+
+      // Stem tension ring overlay in vector mode!
+      if (params.showVectors && tRatio > 0.2) {
+        ctx.strokeStyle = tRatio > 0.75 ? '#ef4444' : '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ax, ay, Math.max(5, r * 0.55), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * tRatio);
+        ctx.stroke();
+      }
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-ap.rot);
+
+    // Rich apple color interpolation by ripeness (green-gold -> crisp blush -> crimson)
+    const rip = ap.ripeness;
+    let bodyTop, bodyBot;
+    if (rip < 0.5) {
+      const k = rip * 2;
+      bodyTop = `rgb(${Math.round(lerp(132, 234, k))},${Math.round(lerp(204, 150, k))},${Math.round(lerp(22, 42, k))})`;
+      bodyBot = `rgb(${Math.round(lerp(77, 170, k))},${Math.round(lerp(124, 58, k))},${Math.round(lerp(15, 22, k))})`;
+    } else {
+      const k = (rip - 0.5) * 2;
+      bodyTop = `rgb(${Math.round(lerp(234, 215, k))},${Math.round(lerp(125, 38, k))},${Math.round(lerp(42, 42, k))})`;
+      bodyBot = `rgb(${Math.round(lerp(170, 128, k))},${Math.round(lerp(48, 16, k))},${Math.round(lerp(24, 24, k))})`;
+    }
+
+    const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, r * 0.05, r * 1.25);
+    grad.addColorStop(0, bodyTop);
+    grad.addColorStop(1, bodyBot);
+    ctx.fillStyle = grad;
+
+    // Authentic slightly heart-shaped apple silhouette
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.80);
+    ctx.bezierCurveTo(r * 0.72, -r * 1.15, r * 1.18, -r * 0.25, r * 0.92, r * 0.52);
+    ctx.bezierCurveTo(r * 0.68, r * 1.05, r * 0.18, r * 0.92, 0, r * 0.82);
+    ctx.bezierCurveTo(-r * 0.18, r * 0.92, -r * 0.68, r * 1.05, -r * 0.92, r * 0.52);
+    ctx.bezierCurveTo(-r * 1.18, -r * 0.25, -r * 0.72, -r * 1.15, 0, -r * 0.80);
+    ctx.fill();
+
+    // Little detached woody stem stub on free apples
+    if (!ap.attached) {
+      ctx.strokeStyle = '#5c3a21';
+      ctx.lineWidth = Math.max(1.3, r * 0.15);
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.76);
+      ctx.quadraticCurveTo(r * 0.14, -r * 1.22, r * 0.28, -r * 1.32);
+      ctx.stroke();
+    }
+
+    // Bruise mark after heavy ground/projectile collision
+    if (ap.bruise > 0.08) {
+      ctx.fillStyle = `rgba(68, 35, 18, ${ap.bruise * 0.55})`;
+      ctx.beginPath();
+      ctx.ellipse(r * 0.24, r * 0.28, r * 0.42, r * 0.30, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crisp glossy specular highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.44)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.38, -r * 0.32, r * 0.20, r * 0.34, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawProjectile(p) {
+    const sx = wx2sx(p.x), sy = wy2sy(p.y);
+    const r = p.radius * view.scale;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-p.rot);
+
+    if (p.shape === 'rock' || p.shape === 'boulder') {
+      const n = p.shape === 'boulder' ? 8 : 7;
+      ctx.fillStyle = p.shape === 'boulder' ? '#57534e' : '#78716c';
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const rr = r * (0.86 + 0.20 * Math.sin(i * 2.7 + p.seed));
+        const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Highlight facet
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.25, -r * 0.26, r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.shape === 'ball') {
+      const bg = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r * 1.1);
+      bg.addColorStop(0, '#fb7185');
+      bg.addColorStop(0.65, '#e11d48');
+      bg.addColorStop(1, '#881337');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+      ctx.lineWidth = Math.max(1.5, r * 0.15);
+      ctx.beginPath();
+      ctx.arc(-r * 0.55, 0, r * 0.65, -0.9, 0.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(r * 0.55, 0, r * 0.65, Math.PI - 0.9, Math.PI + 0.9);
+      ctx.stroke();
+    } else if (p.shape === 'stick') {
+      const hl = p.halfLen * view.scale;
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-hl, -r, hl * 2, r * 2, r);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#a16207';
+      ctx.fillRect(-hl * 0.7, -r * 0.45, hl * 1.4, r * 0.4);
+    }
+    ctx.restore();
+  }
+
+  function drawAnimal(an) {
+    const sx = wx2sx(an.x), sy = wy2sy(an.y);
+    const s = an.radius * view.scale;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-an.rot);
+    if (an.facing < 0) ctx.scale(-1, 1);
+
+    if (an.type === 'bird') {
+      // Cute European Robin (Pettirosso)!
+      const flap = (an.state === 'flying_in' || an.state === 'flying_out') ? Math.sin(an.animPhase) * s * 1.05 : 0;
+      const peckOff = an.pecking ? s * 0.25 : 0;
+
+      // Tail
+      ctx.fillStyle = '#57534e';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.65, -s * 0.05);
+      ctx.lineTo(-s * 1.45, -s * 0.55);
+      ctx.lineTo(-s * 1.25, s * 0.10);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tiny legs if perched
+      if (an.attached) {
+        ctx.strokeStyle = '#292524';
+        ctx.lineWidth = Math.max(1.2, s * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.15, s * 0.55); ctx.lineTo(-s * 0.18, s * 0.92);
+        ctx.moveTo(s * 0.15, s * 0.55); ctx.lineTo(s * 0.20, s * 0.92);
+        ctx.stroke();
+      }
+
+      // Body
+      ctx.fillStyle = '#6b5c4d';
+      ctx.beginPath();
+      ctx.ellipse(0, peckOff * 0.3, s * 0.92, s * 0.64, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Red Robin breast!
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.ellipse(s * 0.38, s * 0.10 + peckOff * 0.35, s * 0.48, s * 0.42, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wing
+      ctx.fillStyle = '#44403c';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.35, -s * 0.10);
+      ctx.quadraticCurveTo(-s * 0.2, -s * 0.85 - flap, s * 0.45, -s * 0.22 - flap * 0.5);
+      ctx.quadraticCurveTo(0, s * 0.15, -s * 0.35, -s * 0.10);
+      ctx.fill();
+
+      // Beak & eye
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.moveTo(s * 0.82, -s * 0.28 + peckOff);
+      ctx.lineTo(s * 1.32, -s * 0.16 + peckOff * 1.4);
+      ctx.lineTo(s * 0.80, -s * 0.05 + peckOff);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#0c0a09';
+      ctx.beginPath();
+      if (!an.isBlinking) {
+        ctx.arc(s * 0.58, -s * 0.26 + peckOff * 0.6, Math.max(1.2, s * 0.11), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(s * 0.61, -s * 0.29 + peckOff * 0.6, Math.max(0.5, s * 0.04), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (an.type === 'squirrel') {
+      // Nimble reddish-brown squirrel with bouncy tail!
+      const hop = Math.sin(an.animPhase) * (an.state === 'walking' || an.state === 'approaching' ? 0.18 : 0.02);
+
+      // Fluffy curled tail driven by spring angle
+      ctx.save();
+      ctx.translate(-s * 0.65, s * 0.05);
+      ctx.rotate(an.tailAngle - 0.35);
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-s * 0.9, -s * 0.4, -s * 1.0, -s * 1.65, -s * 0.15, -s * 1.45);
+      ctx.bezierCurveTo(s * 0.25, -s * 1.3, -s * 0.25, -s * 0.55, 0, 0);
+      ctx.fill();
+      ctx.restore();
+
+      // Paws
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = Math.max(2, s * 0.22);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.35, s * 0.35); ctx.lineTo(-s * 0.48, s * 0.72 + hop * s);
+      ctx.moveTo(s * 0.32, s * 0.32); ctx.lineTo(s * 0.48, s * 0.68 - hop * s);
+      ctx.stroke();
+
+      // Body
+      ctx.fillStyle = '#c2410c';
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.05, s * 0.78, s * 0.48, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cream belly
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.ellipse(s * 0.05, s * 0.32, s * 0.52, s * 0.20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head & perky ear
+      ctx.fillStyle = '#c2410c';
+      ctx.beginPath();
+      ctx.arc(s * 0.62, -s * 0.26, s * 0.40, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(s * 0.42, -s * 0.58);
+      ctx.lineTo(s * 0.34, -s * 0.92);
+      ctx.lineTo(s * 0.65, -s * 0.60);
+      ctx.fill();
+
+      // Eye & nose
+      ctx.fillStyle = '#0c0a09';
+      if (!an.isBlinking) {
+        ctx.beginPath(); ctx.arc(s * 0.75, -s * 0.34, Math.max(1.4, s * 0.09), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(s * 0.98, -s * 0.20, Math.max(1.1, s * 0.07), 0, Math.PI * 2); ctx.fill();
+    } else if (an.type === 'cat') {
+      // Heavy charming tabby cat (4.2 kg!)
+      const stride = (an.state === 'approaching' || an.state === 'leaving' || an.state === 'walking') ? Math.sin(an.animPhase) * 0.22 : 0;
+
+      // Expressive spring-coupled tail
+      ctx.save();
+      ctx.translate(-s * 0.85, -s * 0.05);
+      ctx.rotate(an.tailAngle * 0.9);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = Math.max(3.2, s * 0.24);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-s * 0.65, -s * 0.25, -s * 0.85, -s * 1.15, -s * 0.32, -s * 1.32);
+      ctx.stroke();
+      ctx.restore();
+
+      // Legs
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = Math.max(3.2, s * 0.24);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.55, s * 0.30); ctx.lineTo(-s * 0.62 - stride * s, s * 0.82);
+      ctx.moveTo(-s * 0.30, s * 0.30); ctx.lineTo(-s * 0.28 + stride * s, s * 0.82);
+      ctx.moveTo(s * 0.30, s * 0.28); ctx.lineTo(s * 0.28 - stride * s, s * 0.82);
+      ctx.moveTo(s * 0.58, s * 0.28); ctx.lineTo(s * 0.62 + stride * s, s * 0.82);
+      ctx.stroke();
+
+      // Torso
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.06, s * 0.92, s * 0.50, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tabby stripes
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = Math.max(1.5, s * 0.10);
+      for (const ox of [-0.4, -0.05, 0.3]) {
+        ctx.beginPath();
+        ctx.moveTo(ox * s, -s * 0.36);
+        ctx.lineTo((ox - 0.06) * s, -s * 0.04);
+        ctx.stroke();
+      }
+
+      // Head
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(s * 0.82, -s * 0.32, s * 0.44, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ears
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(s * 0.52, -s * 0.56); ctx.lineTo(s * 0.48, -s * 1.02); ctx.lineTo(s * 0.80, -s * 0.70);
+      ctx.moveTo(s * 0.82, -s * 0.66); ctx.lineTo(s * 1.02, -s * 1.00); ctx.lineTo(s * 1.12, -s * 0.56);
+      ctx.fill();
+
+      // Eyes & pink nose
+      if (!an.isBlinking) {
+        ctx.fillStyle = '#14532d';
+        ctx.beginPath(); ctx.ellipse(s * 0.96, -s * 0.36, s * 0.09, s * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0c0a09';
+        ctx.beginPath(); ctx.ellipse(s * 0.97, -s * 0.36, s * 0.035, s * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath(); ctx.arc(s * 1.22, -s * 0.24, Math.max(1.4, s * 0.07), 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Weight vector badge when Vectors overlay enabled
+    if (params.showVectors) {
+      drawForceArrow(an.x, an.y, 0, -an.mass * params.gravity * 0.045, cssTokens.warning, `${an.mass} kg`);
+    }
+  }
+
+  function drawForceArrow(x, y, dx, dy, color, label = null) {
+    const sx = wx2sx(x), sy = wy2sy(y);
+    const ex = wx2sx(x + dx), ey = wy2sy(y + dy);
+    const l = Math.hypot(ex - sx, ey - sy);
+    if (l < 4) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    const ang = Math.atan2(ey - sy, ex - sx);
+    const hs = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - Math.cos(ang - 0.5) * hs, ey - Math.sin(ang - 0.5) * hs);
+    ctx.lineTo(ex - Math.cos(ang + 0.5) * hs, ey - Math.sin(ang + 0.5) * hs);
+    ctx.closePath();
+    ctx.fill();
+    if (label) {
+      ctx.font = '600 11px ui-monospace, monospace';
+      ctx.fillText(label, ex + 5, ey + 3);
+    }
+    ctx.restore();
+  }
+
+  function drawWindRibbons() {
+    const wAbs = Math.abs(params.wind);
+    // Draw localized interactive wind gusts
+    for (const g of windGusts) {
+      const alpha = (g.life / g.maxLife) * 0.55;
+      ctx.save();
+      ctx.strokeStyle = isDarkTheme ? `rgba(186,230,253,${alpha})` : `rgba(255,255,255,${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      for (let k = -1; k <= 1; k++) {
+        const sx = wx2sx(g.x + k * 0.12), sy = wy2sy(g.y + k * 0.24);
+        const ex = wx2sx(g.x + g.vx * 0.09 + k * 0.12), ey = wy2sy(g.y + g.vy * 0.09 + k * 0.24);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo((sx + ex) * 0.5, (sy + ey) * 0.5 - 8 * k, ex, ey);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Subtle ambient wind ribbons when wind > 4 m/s
+    if (wAbs > 4.0) {
+      const dir = params.wind >= 0 ? 1 : -1;
+      const alpha = clamp((wAbs - 3.5) / 18, 0.06, 0.34);
+      ctx.save();
+      ctx.strokeStyle = isDarkTheme ? `rgba(226,232,240,${alpha})` : `rgba(255,255,255,${alpha + 0.12})`;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const speed = 2.0 + wAbs * 0.38;
+        const x = ((i * 2.9 + simTime * speed * dir) % (WORLD_W + 4) + (WORLD_W + 4)) % (WORLD_W + 4) - 2;
+        const y = 2.0 + i * 0.95 + Math.sin(simTime * 1.8 + i) * 0.22;
+        const lenM = 0.65 + wAbs * 0.06;
+        ctx.beginPath();
+        ctx.moveTo(wx2sx(x), wy2sy(y));
+        ctx.quadraticCurveTo(wx2sx(x + lenM * 0.5 * dir), wy2sy(y + 0.14), wx2sx(x + lenM * dir), wy2sy(y));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPhysicsOverlay() {
+    if (!params.showVectors) return;
+    // Branch CoM dots & angular stress indicators
+    for (const b of branches) {
+      if (b.broken) continue;
+      if (b.level <= 1) {
+        const sx = wx2sx(b.subComX), sy = wy2sy(b.subComY);
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (b.stress > 0.35 && !b.isRoot) {
+        const ev = evalBranch(b, 0.5);
+        ctx.fillStyle = b.stress > 0.8 ? '#ef4444' : '#f59e0b';
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.fillText(`${Math.round(b.stress * 100)}%`, wx2sx(ev.x) + 4, wy2sy(ev.y) - 4);
+      }
+    }
+    // Projectile velocity & gravity vectors
+    for (const p of projectiles) {
+      const spd = Math.hypot(p.vx, p.vy);
+      if (spd > 0.6) drawForceArrow(p.x, p.y, p.vx * 0.08, p.vy * 0.08, cssTokens.primary, null);
+    }
+  }
+
+  function drawInteractionOverlays() {
+    // Active Grab/Shake elastic tether line
+    if (grabState.active) {
+      let ax = 0, ay = 0;
+      if (grabState.appleId >= 0 && apples[grabState.appleId]) {
+        ax = apples[grabState.appleId].wx;
+        ay = apples[grabState.appleId].wy;
+      } else if (grabState.branchId >= 0) {
+        const b = branchById.get(grabState.branchId);
+        if (b && !b.broken) {
+          const ev = evalBranch(b, grabState.u);
+          ax = ev.x; ay = ev.y;
+        }
+      }
+      const fMag = Math.hypot(grabState.forceX, grabState.forceY);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = cssTokens.primary;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(wx2sx(ax), wy2sy(ay));
+      ctx.lineTo(wx2sx(grabState.targetX), wy2sy(grabState.targetY));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = cssTokens.primary;
+      ctx.beginPath();
+      ctx.arc(wx2sx(ax), wy2sy(ay), 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (fMag > 2) {
+        ctx.font = '600 11px ui-monospace, monospace';
+        ctx.fillStyle = isDarkTheme ? '#f8fafc' : '#0f172a';
+        ctx.fillText(`${Math.round(fMag)} N`, wx2sx(grabState.targetX) + 10, wy2sy(grabState.targetY) - 8);
+      }
+      ctx.restore();
+    }
+
+    // Slingshot trajectory prediction arc
+    if (slingState.active) {
+      const spec = PROJECTILE_SPECS[currentTool];
+      const vx = slingState.vx, vy = slingState.vy;
+      ctx.save();
+      ctx.strokeStyle = cssTokens.primary;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(wx2sx(slingState.startX), wy2sy(slingState.startY));
+      ctx.lineTo(wx2sx(slingState.currX), wy2sy(slingState.currY));
+      ctx.stroke();
+
+      // Exact ballistic dotted arc prediction!
+      ctx.fillStyle = cssTokens.primary;
+      for (let step = 1; step <= 18; step++) {
+        const t = step * 0.055;
+        const px = slingState.startX + vx * t;
+        const py = slingState.startY + vy * t - 0.5 * params.gravity * t * t;
+        if (py < groundY(px)) break;
+        ctx.globalAlpha = clamp(1 - step / 20, 0.15, 0.9);
+        ctx.beginPath();
+        ctx.arc(wx2sx(px), wy2sy(py), 3.4 - step * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Preview object sitting at slingshot start
+      drawProjectile({
+        x: slingState.currX, y: slingState.currY,
+        rot: Math.atan2(vy, vx), shape: spec.shape,
+        radius: spec.radius, halfLen: spec.halfLen || 0.4, seed: 1.5
+      });
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    const pal = getPalette();
+    ctx.save();
+    ctx.scale(view.dpr, view.dpr);
+
+    drawSkyAndHills(pal);
+
+    // Layer 0: deepest shadow leaves behind trunk & primary branches
+    drawLeavesLayer(0, pal);
+
+    // Root buttress + intact branches (root -> primary -> secondary -> twig)
+    drawRootButtresses(pal);
+    for (let lvl = 0; lvl <= 3; lvl++) {
+      for (const b of branches) {
+        if (!b.broken && b.level === lvl) {
+          drawCurvedBranch(b, pal);
+        }
+      }
+    }
+
+    // Layer 1: mid-canopy leaves
+    drawLeavesLayer(1, pal);
+
+    // Snapped falling/grounded wooden limbs
+    for (const sb of snappedBranches) {
+      ctx.save();
+      ctx.translate(wx2sx(sb.x), wy2sy(sb.y));
+      ctx.rotate(-sb.rot);
+      for (const seg of sb.segs) {
+        ctx.strokeStyle = pal.barkMid;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(2, (seg.r0 + seg.r1) * view.scale);
+        ctx.beginPath();
+        ctx.moveTo(seg.ax * view.scale, -seg.ay * view.scale);
+        ctx.quadraticCurveTo(seg.mx * view.scale, -seg.my * view.scale, seg.bx * view.scale, -seg.by * view.scale);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Apples (attached swaying first, then free falling/rolling)
+    for (const ap of apples) {
+      if (ap.attached) drawApple(ap);
+    }
+
+    // Layer 2: sunlit outer canopy leaves (translucent framing depth)
+    drawLeavesLayer(2, pal);
+
+    // Animals on/around the tree
+    for (const an of animals) drawAnimal(an);
+
+    // Free falling/grounded apples & projectiles in front of grass roots
+    for (const ap of apples) {
+      if (!ap.attached) drawApple(ap);
+    }
+    for (const p of projectiles) drawProjectile(p);
+
+    // Free fluttering leaves & ambient fireflies in twilight theme
+    drawFreeLeaves(pal);
+    if (isDarkTheme) {
+      for (const f of fireflies) {
+        const fx = f.x + Math.sin(simTime * f.spd + f.phase) * f.drift;
+        const fy = f.y + Math.cos(simTime * f.spd * 0.8 + f.phase) * f.drift * 0.6;
+        const glow = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(simTime * 2.2 + f.phase), 2);
+        ctx.fillStyle = `rgba(253, 224, 71, ${glow * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(wx2sx(fx), wy2sy(fy), 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Particles
+    for (const p of particles) {
+      const a = clamp(p.life / p.maxLife, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(wx2sx(p.x), wy2sy(p.y));
+      ctx.rotate(-p.rot);
+      ctx.fillStyle = p.color;
+      if (p.type === 'splinter') {
+        ctx.fillRect(-p.size * view.scale, -p.size * 0.3 * view.scale, p.size * 2 * view.scale, p.size * 0.6 * view.scale);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * view.scale * (1.2 - a * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Foreground meadow grass blades
+    drawGrass(pal);
+
+    // Wind ribbons & overlays
+    drawWindRibbons();
+    drawPhysicsOverlay();
+    drawInteractionOverlays();
+
+    ctx.restore();
+  }
+
+  function renderTelemetry() {
+    if (document.getElementById('paramsPanel').classList.contains('hidden')) return;
+    const w = telemCanvas.width, h = telemCanvas.height;
+    tctx.clearRect(0, 0, w, h);
+
+    // Subtle baseline
+    tctx.strokeStyle = isDarkTheme ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+    tctx.lineWidth = 1;
+    tctx.beginPath();
+    tctx.moveTo(0, h - 10); tctx.lineTo(w, h - 10);
+    tctx.moveTo(0, h * 0.5); tctx.lineTo(w, h * 0.5);
+    tctx.stroke();
+
+    // Elastic energy curve
+    const maxE = 80;
+    tctx.strokeStyle = cssTokens.primary;
+    tctx.lineWidth = 1.8;
+    tctx.beginPath();
+    for (let i = 0; i < TELEM_LEN; i++) {
+      const idx = (telemIdx + i) % TELEM_LEN;
+      const x = (i / (TELEM_LEN - 1)) * w;
+      const y = h - 6 - clamp(energyHist[idx] / maxE, 0, 1) * (h - 14);
+      if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
+    }
+    tctx.stroke();
+
+    // Peak stress curve
+    tctx.strokeStyle = cssTokens.warning;
+    tctx.lineWidth = 1.5;
+    tctx.beginPath();
+    for (let i = 0; i < TELEM_LEN; i++) {
+      const idx = (telemIdx + i) % TELEM_LEN;
+      const x = (i / (TELEM_LEN - 1)) * w;
+      const y = h - 6 - clamp(stressHist[idx] / 1.2, 0, 1) * (h - 14);
+      if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
+    }
+    tctx.stroke();
+  }
+
+  /* =====================================================================
+     14. INTERACTION & UI BINDINGS
+     ===================================================================== */
+  let currentTool = 'shake';
+  const TOOL_HINTS = {
+    shake: 'Trascina tronco, rami o mele per scuoterli e sentirne l\'inerzia',
+    stone: 'Trascina indietro e rilascia per lanciare il Sasso (1.4 kg)',
+    boulder: 'Tira e rilascia il Masso (9.0 kg) — può incrinare e spezzare rami!',
+    ball: 'Lancia la Palla elastica (0.8 kg) per vederla rimbalzare tra rami e mele',
+    stick: 'Lancia il Bastone rotante (2.2 kg) attraverso la chioma',
+    wind: 'Trascina sul cielo o sui rami per creare raffiche di vento direzionali',
+    bird: 'Clicca un ramo per far volare e atterrare un pettirosso (0.18 kg)',
+    squirrel: 'Clicca la chioma per chiamare uno scoiattolo (0.9 kg) sui rami',
+    cat: 'Clicca un ramo principale per far salire un gatto (4.2 kg) e vederlo piegare!'
+  };
+
+  let slingState = { active: false, startX: 0, startY: 0, currX: 0, currY: 0, vx: 0, vy: 0 };
+  let windDrag = { active: false, lastX: 0, lastY: 0 };
+
+  function findClosestGrabTarget(wx, wy) {
+    // Prefer attached apple if clicked directly
+    let bestApple = -1, bestAD = 0.28;
+    for (let i = 0; i < apples.length; i++) {
+      const ap = apples[i];
+      const d = Math.hypot(ap.wx - wx, ap.wy - wy);
+      if (d < bestAD) { bestAD = d; bestApple = i; }
+    }
+    if (bestApple >= 0) return { appleId: bestApple, branchId: -1, u: 0 };
+
+    // Otherwise nearest branch segment
+    let bestB = -1, bestU = 0.5, bestBD = 0.65;
+    for (const b of branches) {
+      if (b.broken) continue;
+      const cp = closestPointOnBranch(wx, wy, b);
+      const d = cp.dist - cp.r;
+      if (d < bestBD) { bestBD = d; bestB = b.id; bestU = cp.u; }
+    }
+    return { appleId: -1, branchId: bestB, u: bestU };
+  }
+
+  function pointerWorld(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: sx2wx(ev.clientX - rect.left), y: sy2wy(ev.clientY - rect.top) };
+  }
+
+  canvas.addEventListener('pointerdown', (ev) => {
+    canvas.setPointerCapture(ev.pointerId);
+    const p = pointerWorld(ev);
+    if (currentTool === 'shake') {
+      const hit = findClosestGrabTarget(p.x, p.y);
+      if (hit.appleId >= 0 || hit.branchId >= 0) {
+        grabState.active = true;
+        grabState.appleId = hit.appleId;
+        grabState.branchId = hit.branchId;
+        grabState.u = hit.u;
+        grabState.targetX = p.x;
+        grabState.targetY = p.y;
+      }
+    } else if (currentTool in PROJECTILE_SPECS) {
+      slingState.active = true;
+      slingState.startX = p.x;
+      slingState.startY = p.y;
+      slingState.currX = p.x;
+      slingState.currY = p.y;
+      slingState.vx = 0;
+      slingState.vy = 0;
+    } else if (currentTool === 'wind') {
+      windDrag.active = true;
+      windDrag.lastX = p.x;
+      windDrag.lastY = p.y;
+    } else if (currentTool in ANIMAL_SPECS) {
+      spawnAnimal(currentTool, p);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (ev) => {
+    const p = pointerWorld(ev);
+    if (grabState.active) {
+      grabState.targetX = p.x;
+      grabState.targetY = p.y;
+    } else if (slingState.active) {
+      slingState.currX = p.x;
+      slingState.currY = p.y;
+      const spec = PROJECTILE_SPECS[currentTool];
+      const dx = slingState.startX - p.x;
+      const dy = slingState.startY - p.y;
+      const pull = Math.hypot(dx, dy);
+      const spd = Math.min(spec.maxSpeed, pull * 6.8);
+      if (pull > 0.04) {
+        slingState.vx = (dx / pull) * spd;
+        slingState.vy = (dy / pull) * spd;
+      } else {
+        slingState.vx = 0; slingState.vy = 0;
+      }
+    } else if (windDrag.active) {
+      const dx = p.x - windDrag.lastX;
+      const dy = p.y - windDrag.lastY;
+      const spd = Math.hypot(dx, dy);
+      if (spd > 0.05) {
+        windGusts.push({
+          x: p.x, y: p.y,
+          vx: clamp(dx * 55, -26, 26),
+          vy: clamp(dy * 55, -14, 14),
+          radius: 2.3,
+          life: 0.75,
+          maxLife: 0.75
+        });
+        windDrag.lastX = p.x;
+        windDrag.lastY = p.y;
+      }
+    }
+  });
+
+  function endPointer() {
+    if (grabState.active) {
+      grabState.active = false;
+      grabState.branchId = -1;
+      grabState.appleId = -1;
+    }
+    if (slingState.active) {
+      slingState.active = false;
+      const spd = Math.hypot(slingState.vx, slingState.vy);
+      if (spd > 1.2) {
+        const spec = PROJECTILE_SPECS[currentTool];
+        projectiles.push({
+          x: slingState.currX,
+          y: slingState.currY,
+          vx: slingState.vx,
+          vy: slingState.vy,
+          mass: spec.mass,
+          radius: spec.radius,
+          halfLen: spec.halfLen || 0,
+          restitution: spec.restitution,
+          friction: spec.friction,
+          drag: spec.drag,
+          shape: spec.shape,
+          rot: Math.atan2(slingState.vy, slingState.vx),
+          rotV: spec.shape === 'stick' ? (slingState.vx >= 0 ? -9 : 9) : (Math.random() - 0.5) * 6,
+          seed: Math.random() * 100,
+          age: 0
+        });
+        if (projectiles.length > 20) projectiles.shift();
+      }
+    }
+    windDrag.active = false;
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  // Instant satisfying trunk shake impulse (~realistic vigorous human shake)
+  function triggerShakeImpulse() {
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    rootSwayVx += dir * 0.42;
+    const t0 = branches[0];
+    const t1 = branches[1];
+    if (t0) t0.omega = clamp(t0.omega + dir * 0.38, -4, 4);
+    if (t1) t1.omega = clamp(t1.omega - dir * 0.24, -5, 5);
+    // Ripple secondary whip wave through primary limbs
+    for (const b of branches) {
+      if (!b.broken && b.level === 1) {
+        b.omega = clamp(b.omega + dir * (0.32 + Math.random() * 0.38), -7, 7);
+      }
+    }
+    AudioEngine.playWoodHit(10, 0.2);
+    spawnDust(TREE_X, groundY(TREE_X), 4);
+  }
+
+  // Tool dock buttons
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTool = btn.dataset.tool;
+      document.getElementById('modeHintText').textContent = TOOL_HINTS[currentTool] || '';
+      canvas.style.cursor = (currentTool === 'shake') ? 'grab' : (currentTool in PROJECTILE_SPECS ? 'crosshair' : 'pointer');
+    });
+  });
+  canvas.style.cursor = 'grab';
+
+  // Header Actions
+  document.getElementById('btnShake').addEventListener('click', triggerShakeImpulse);
+  const btnVectors = document.getElementById('btnVectors');
+  const chkVectors = document.getElementById('chkVectors');
+  function setVectors(on) {
+    params.showVectors = on;
+    btnVectors.classList.toggle('active', on);
+    chkVectors.checked = on;
+  }
+  btnVectors.addEventListener('click', () => setVectors(!params.showVectors));
+  chkVectors.addEventListener('change', () => setVectors(chkVectors.checked));
+
+  const paramsPanel = document.getElementById('paramsPanel');
+  const btnParams = document.getElementById('btnParams');
+  function toggleParams(force) {
+    const show = force !== undefined ? force : paramsPanel.classList.contains('hidden');
+    paramsPanel.classList.toggle('hidden', !show);
+    btnParams.classList.toggle('active', show);
+    requestAnimationFrame(resizeCanvas);
+  }
+  btnParams.addEventListener('click', () => toggleParams());
+  document.getElementById('btnCloseParams').addEventListener('click', () => toggleParams(false));
+
+  const btnAudio = document.getElementById('btnAudio');
+  btnAudio.addEventListener('click', () => {
+    const next = !AudioEngine.enabled;
+    AudioEngine.setEnabled(next);
+    document.getElementById('iconAudioOff').classList.toggle('hidden', next);
+    document.getElementById('iconAudioOn').classList.toggle('hidden', !next);
+    btnAudio.classList.toggle('active', next);
+  });
+
+  const btnPause = document.getElementById('btnPause');
+  function togglePause() {
+    params.paused = !params.paused;
+    document.getElementById('iconPause').classList.toggle('hidden', params.paused);
+    document.getElementById('iconPlay').classList.toggle('hidden', !params.paused);
+    btnPause.classList.toggle('active', params.paused);
+  }
+  btnPause.addEventListener('click', togglePause);
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    projectiles = [];
+    treeSeed = (treeSeed + 7919) | 0;
+    createTree(treeSeed);
+  });
+  document.getElementById('btnClearGround').addEventListener('click', () => {
+    projectiles = [];
+    snappedBranches = [];
+    freeLeaves = [];
+  });
+  document.getElementById('btnGustNow').addEventListener('click', () => {
+    const dir = params.wind >= 0 ? 1 : -1;
+    windGusts.push({
+      x: dir > 0 ? 2.8 : WORLD_W - 2.8, y: 4.5,
+      vx: dir * 22, vy: 1.5, radius: 4.6, life: 1.4, maxLife: 1.4
+    });
+    ambientGustTarget = dir * 11;
+    ambientGustTimer = 2.5;
+  });
+
+  // Sliders & Value Readouts
+  const slGravity = document.getElementById('slGravity');
+  const slElasticity = document.getElementById('slElasticity');
+  const slDamping = document.getElementById('slDamping');
+  const slWind = document.getElementById('slWind');
+  const slStem = document.getElementById('slStem');
+
+  function syncSlidersUI() {
+    slGravity.value = params.gravity;
+    slElasticity.value = params.elasticity;
+    slDamping.value = params.damping;
+    slWind.value = params.wind;
+    slStem.value = params.stemStrength;
+    document.getElementById('valGravity').textContent = `${params.gravity.toFixed(2)} m/s²`;
+    document.getElementById('valElasticity').textContent = `${params.elasticity.toFixed(2)}×`;
+    document.getElementById('valDamping').textContent = params.damping.toFixed(2);
+    document.getElementById('valWind').textContent = `${params.wind.toFixed(1)} m/s`;
+    document.getElementById('valStem').textContent = `${params.stemStrength.toFixed(2)}×`;
+  }
+
+  slGravity.addEventListener('input', () => { params.gravity = +slGravity.value; syncSlidersUI(); });
+  slElasticity.addEventListener('input', () => { params.elasticity = +slElasticity.value; syncSlidersUI(); });
+  slDamping.addEventListener('input', () => { params.damping = +slDamping.value; syncSlidersUI(); });
+  slWind.addEventListener('input', () => { params.wind = +slWind.value; syncSlidersUI(); });
+  slStem.addEventListener('input', () => { params.stemStrength = +slStem.value; syncSlidersUI(); });
+
+  document.getElementById('chkBreakable').addEventListener('change', (e) => { params.breakable = e.target.checked; });
+  document.getElementById('chkWildlife').addEventListener('change', (e) => { params.wildlife = e.target.checked; });
+
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      params.timeScale = +btn.dataset.speed;
+      const badge = document.getElementById('slowMoBadge');
+      if (params.timeScale < 0.99) {
+        badge.textContent = `SLOW-MO ${params.timeScale.toFixed(1)}×`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    });
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      if (p === 'calm') { params.gravity = 9.81; params.elasticity = 1.0; params.damping = 0.10; params.wind = 1.8; params.stemStrength = 1.0; }
+      if (p === 'storm') { params.gravity = 9.81; params.elasticity = 0.85; params.damping = 0.08; params.wind = 16.0; params.stemStrength = 0.85; }
+      if (p === 'moon') { params.gravity = 1.62; params.elasticity = 1.05; params.damping = 0.07; params.wind = 0.0; params.stemStrength = 1.0; }
+      if (p === 'heavy') { params.gravity = 19.5; params.elasticity = 1.25; params.damping = 0.12; params.wind = 2.0; params.stemStrength = 1.1; }
+      syncSlidersUI();
+    });
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); triggerShakeImpulse(); }
+    else if (e.key === 'v' || e.key === 'V') setVectors(!params.showVectors);
+    else if (e.key === 'p' || e.key === 'P') togglePause();
+    else if (e.key === 'r' || e.key === 'R') { projectiles = []; treeSeed = (treeSeed + 7919) | 0; createTree(treeSeed); }
+  });
+
+  // Live theme switching (Antigravity themechange event + Resize)
+  function updateThemeIcons() {
+    document.getElementById('iconThemeSun').classList.toggle('hidden', !isDarkTheme);
+    document.getElementById('iconThemeMoon').classList.toggle('hidden', isDarkTheme);
+  }
+  function toggleTheme() {
+    const root = document.documentElement;
+    const nextDark = !isDarkTheme;
+    root.classList.toggle('dark', nextDark);
+    root.classList.toggle('light', !nextDark);
+    refreshThemeTokens();
+    updateThemeIcons();
+    render();
+    renderTelemetry();
+  }
+  document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', () => { refreshThemeTokens(); updateThemeIcons(); render(); });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName !== 'INPUT' && (e.key === 't' || e.key === 'T')) toggleTheme();
+  });
+  window.addEventListener('themechange', () => { refreshThemeTokens(); updateThemeIcons(); render(); });
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =====================================================================
+     15. MAIN LOOP
+     ===================================================================== */
+  let lastFrameTime = performance.now();
+  let accumulator = 0;
+  let hudTimer = 0;
+
+  function updateHUD() {
+    let attached = 0, fallen = 0, intact = 0;
+    for (const a of apples) if (a.attached) attached++; else fallen++;
+    for (const b of branches) if (!b.broken) intact++;
+    document.getElementById('statApples').textContent = `Mele: ${attached} / ${fallen}`;
+    document.getElementById('statBranches').textContent = `Rami: ${intact}`;
+    document.getElementById('statAnimals').textContent = `Animali: ${animals.length}`;
+    document.getElementById('statTorque').textContent = `Coppia: ${Math.round(baseTorqueMag)} N·m`;
+    document.getElementById('statMobile').textContent = `${attached} mele · ${fallen} terra`;
+    document.getElementById('valEnergy').textContent = `${totalElasticEnergy.toFixed(1)} J`;
+  }
+
+  function frame(now) {
+    const rawDt = Math.min((now - lastFrameTime) * 0.001, 0.05);
+    lastFrameTime = now;
+
+    if (!params.paused) {
+      accumulator += rawDt * params.timeScale;
+      let steps = 0;
+      while (accumulator >= FIXED_DT && steps < 8) {
+        stepPhysicsSubstep(FIXED_DT);
+        accumulator -= FIXED_DT;
+        steps++;
+      }
+      AudioEngine.updateWind(params.wind + ambientGust, canopyActivity);
+
+      telemAccum += rawDt;
+      if (telemAccum >= 0.05) {
+        telemAccum = 0;
+        energyHist[telemIdx] = totalElasticEnergy;
+        stressHist[telemIdx] = peakBranchStress;
+        telemIdx = (telemIdx + 1) % TELEM_LEN;
+        renderTelemetry();
+      }
+    }
+
+    render();
+
+    hudTimer += rawDt;
+    if (hudTimer >= 0.12) {
+      hudTimer = 0;
+      updateHUD();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // Bootstrap!
+  refreshThemeTokens();
+  updateThemeIcons();
+  syncSlidersUI();
+  resizeCanvas();
+  createTree(treeSeed);
+  updateHUD();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
